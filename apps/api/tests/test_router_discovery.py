@@ -12,7 +12,16 @@ from api.routers.api import internal
 from fastapi import APIRouter, FastAPI
 from mistralai_capabilities.fastapi.routing import anonymous_paths
 
-_INFRA = {"/health", "/health/live", "/health/ready", "/health/startup"}
+_INFRA = {
+    "/health",
+    "/health/live",
+    "/health/ready",
+    "/health/startup",
+    "/generator/options",
+    "/generator/randomize",
+    "/history",
+    "/history/{prompt_id}/favorite",
+}
 
 
 def _app(router: APIRouter) -> FastAPI:

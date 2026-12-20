@@ -6,8 +6,12 @@
     @apply h-full;
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply antialiased;
+    @apply bg-neutral-950 text-neutral-100 antialiased;
   }
 }
 
