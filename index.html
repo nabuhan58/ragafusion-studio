@@ -7,34 +7,42 @@
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: #0a0a0f;
-    color: #f5f5f5;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.5;
-  }
-  .container { max-width: 1024px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+  body { margin: 0; background: #0a0a0f; color: #f5f5f5; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  .container { max-width: 1024px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
   header { display: flex; flex-direction: column; gap: 12px; }
   .header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   h1 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
   .tagline { color: #a3a3a3; font-size: 14px; margin: 0; }
-  .lang-switch { display: flex; gap: 4px; border: 1px solid #262626; border-radius: 8px; padding: 4px; }
-  .lang-switch button { border: 0; background: transparent; color: #a3a3a3; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-  .lang-switch button.active { background: #404040; color: #fff; }
+  .lang-switch, .tabs, .db-cats { display: flex; flex-wrap: wrap; gap: 4px; border: 1px solid #262626; border-radius: 8px; padding: 4px; width: fit-content; }
+  .lang-switch button, .tabs button, .db-cats button { border: 0; background: transparent; color: #a3a3a3; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .lang-switch button.active, .tabs button.active, .db-cats button.active { background: #404040; color: #fff; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   button.action { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; border: 1px solid #404040; background: transparent; color: #e5e5e5; }
   button.action:hover { border-color: #737373; }
   button.action.primary { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 600; }
   button.action.primary:hover { background: #8b5cf6; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-  .field { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .field { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; position: relative; }
   .field.locked { border-color: #7c3aed; background: #1c1530; }
+  .field.none { opacity: 0.65; }
   .field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #737373; }
+  .field-top-right { display: flex; gap: 6px; align-items: center; }
   .lock-btn { background: none; border: 0; cursor: pointer; font-size: 16px; line-height: 1; padding: 0; }
-  .field-value { margin: 4px 0 0; font-size: 14px; font-weight: 500; color: #f5f5f5; word-break: break-word; }
+  .lock-btn:disabled { opacity: 0.3; cursor: default; }
+  .mode-btn { background: #1f1f27; border: 1px solid #333; color: #a3a3a3; border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+  .mode-btn:hover { color: #fff; border-color: #555; }
+  .field-value { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: #f5f5f5; word-break: break-word; }
   .field-hint { margin: 2px 0 0; font-size: 12px; color: #737373; }
+  .dropdown-overlay { position: fixed; inset: 0; z-index: 40; background: transparent; }
+  .dropdown { position: absolute; top: 100%; left: 0; right: 0; min-width: 220px; z-index: 50; background: #1a1a22; border: 1px solid #333; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); overflow: hidden; }
+  .dropdown input { width: 100%; background: #101016; color: #f5f5f5; border: 0; border-bottom: 1px solid #333; padding: 10px 12px; font-size: 14px; outline: none; }
+  .dropdown-options { max-height: 260px; overflow-y: auto; }
+  .dropdown-row { display: block; width: 100%; text-align: left; background: transparent; border: 0; color: #e5e5e5; padding: 8px 12px; cursor: pointer; font-size: 14px; }
+  .dropdown-row:hover { background: #262630; }
+  .dropdown-row .sub { display: block; font-size: 11px; color: #737373; }
+  .dropdown-row.special { color: #a78bfa; font-weight: 600; }
+  .dropdown-group { padding: 6px 12px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #737373; }
   .prompt-card { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 16px; }
   .prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .prompt-head h2 { font-size: 14px; margin: 0; color: #e5e5e5; }
@@ -50,6 +58,16 @@
   .muted { color: #737373; font-size: 14px; }
   h2.section { font-size: 14px; color: #e5e5e5; margin: 0 0 8px; }
   ul.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .search-input { width: 100%; background: #101016; color: #f5f5f5; border: 1px solid #333; border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none; }
+  .search-input:focus { border-color: #7c3aed; }
+  .db-row { border: 1px solid #262626; background: #141419; border-radius: 10px; padding: 10px 12px; }
+  .db-row .name { font-size: 14px; font-weight: 600; color: #f5f5f5; }
+  .db-row .meta { font-size: 12px; color: #737373; margin-top: 2px; }
+  .db-list { display: flex; flex-direction: column; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid #333; background: #1a1a22; color: #d4d4d4; border-radius: 20px; padding: 4px 12px; font-size: 12px; }
+  .chip.trad { border-color: #4c1d95; color: #c4b5fd; }
+  .chip.electro { border-color: #164e63; color: #67e8f9; }
 </style>
 </head>
 <body>
@@ -60,26 +78,43 @@
       <div class="lang-switch" id="lang-switch"></div>
     </div>
     <p class="tagline" id="tagline"></p>
-    <div class="actions">
+    <div class="tabs" id="tabs"></div>
+    <div class="actions" id="generator-actions">
       <button class="action primary" id="btn-surprise"></button>
       <button class="action" id="btn-randomize"></button>
       <button class="action" id="btn-track"></button>
     </div>
   </header>
-  <section class="grid" id="fields" aria-label="Fields"></section>
-  <div id="prompts" style="display:flex;flex-direction:column;gap:12px"></div>
-  <section>
-    <h2 class="section" id="history-title"></h2>
-    <p class="muted" id="history-empty" hidden></p>
-    <ul class="history" id="history-list"></ul>
-  </section>
+
+  <div id="tab-generator">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <section class="grid" id="fields" aria-label="Fields"></section>
+      <div id="prompts" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </div>
+
+  <div id="tab-database" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="db-cats" id="db-cats"></div>
+      <input class="search-input" id="db-search" type="search" placeholder="Search…" oninput="dbSearch(this.value)">
+      <div class="db-list" id="db-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-history" hidden>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h2 class="section" id="history-title"></h2>
+      <p class="muted" id="history-empty" hidden></p>
+      <ul class="history" id="history-list"></ul>
+    </div>
+  </div>
 </main>
 <script>
 "use strict";
 
-/* ---------- Curated music-theory data (fixed reference, no model calls) ---------- */
+/* ================= Curated music-theory database (fixed reference, no model calls) ================= */
 
-const LANGUAGES = ["English", "Malayalam", "Hindi"];
+const LANGUAGES = ["English", "Malayalam", "Hindi", "Tamil", "Telugu", "Kannada"];
 
 const RAGAS = [
   { name: "Mohanam", tradition: "Carnatic", arohana: "S R2 G3 P S", avarohana: "S P G3 R2 S", gamaka: "R2, G3" },
@@ -88,11 +123,20 @@ const RAGAS = [
   { name: "Bhairavi", tradition: "Carnatic", arohana: "S R2 G2 M1 P D1 N2 S", avarohana: "S N2 D1 P M1 G2 R2 S", gamaka: "N2, D1" },
   { name: "Hindolam", tradition: "Carnatic", arohana: "S G2 M1 D1 N2 S", avarohana: "S N2 D1 M1 G2 S", gamaka: "D1" },
   { name: "Madhyamavati", tradition: "Carnatic", arohana: "S R2 G3 M1 P N3 S", avarohana: "S N3 P M1 G3 R2 S", gamaka: "N3" },
+  { name: "Mayamalavagowla", tradition: "Carnatic", arohana: "S R1 G3 M1 P D1 N3 S", avarohana: "S N3 D1 P M1 G3 R1 S", gamaka: "D1, N3" },
+  { name: "Hanumatodi", tradition: "Carnatic", arohana: "S R1 G2 M1 P D1 N2 S", avarohana: "S N2 D1 P M1 G2 R1 S", gamaka: "R1, D1" },
+  { name: "Kharaharapriya", tradition: "Carnatic", arohana: "S R2 G2 M1 P D2 N2 S", avarohana: "S N2 D2 P M1 G2 R2 S", gamaka: "G2, N2" },
+  { name: "Keeravani", tradition: "Carnatic", arohana: "S R2 G2 M1 P D1 N3 S", avarohana: "S N3 D1 P M1 G2 R2 S", gamaka: "G2, N3" },
+  { name: "Harikambhoji", tradition: "Carnatic", arohana: "S R2 G3 M1 P D2 N2 S", avarohana: "S N2 D2 P M1 G3 R2 S", gamaka: "D2, N2" },
+  { name: "Gaurimanohari", tradition: "Carnatic", arohana: "S R2 G2 M1 P D2 N3 S", avarohana: "S N3 D2 P M1 G2 R2 S", gamaka: "D2, N3" },
+  { name: "Charukesi", tradition: "Carnatic", arohana: "S R2 G3 M1 P D1 N2 S", avarohana: "S N2 D1 P M1 G3 R2 S", gamaka: "G3, D1" },
+  { name: "Hamsadhwani", tradition: "Carnatic", arohana: "S R2 G3 P N3 S", avarohana: "S N3 P G3 R2 S", gamaka: "R2, N3" },
   { name: "Yaman", tradition: "Hindustani", arohana: "Sa Re Ga Ma(tivra) Pa Dha Ni Sa", avarohana: "Sa Ni Dha Pa Ma(tivra) Ga Re Sa", gamaka: "Ni, Ma(tivra)" },
   { name: "Bhairava", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma Ga komal Re komal Sa", gamaka: "komal Re, komal Dha" },
   { name: "Todi", tradition: "Hindustani", arohana: "Sa komal Re komal Ga Ma(tivra) Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma(tivra) Ga komal Re komal Sa", gamaka: "Ma(tivra), komal Re" },
   { name: "Darbari Kanada", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma Ga komal Re komal Sa", gamaka: "Pa, komal Dha" },
   { name: "Kafi", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa Dha komal Ni Sa", avarohana: "Sa komal Ni Dha Pa Ma Ga komal Re Sa", gamaka: "komal Ni, komal Re" },
+  { name: "Bhairavi (Hindustani)", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa komal Dha komal Ni Sa", avarohana: "Sa komal Ni komal Dha Pa Ma Ga komal Re Sa", gamaka: "komal Re, komal Ni" },
 ];
 
 const TALAS = [
@@ -102,54 +146,266 @@ const TALAS = [
   { name: "Panchari", beats: 6, pattern: "6" },
 ];
 
+// Massive global, Indian and Kerala genre / subgenre database.
+// bpm ranges guide the Auto tempo pick; classical and folk styles stay wide and flexible.
 const GENRES = [
-  { name: "House", bpmMin: 118, bpmMax: 126 },
-  { name: "EDM", bpmMin: 128, bpmMax: 140 },
-  { name: "Cyberpunk", bpmMin: 100, bpmMax: 118 },
-  { name: "Trap", bpmMin: 130, bpmMax: 150 },
-  { name: "Lo-Fi", bpmMin: 70, bpmMax: 90 },
-  { name: "Techno", bpmMin: 128, bpmMax: 135 },
-  { name: "Synthwave", bpmMin: 100, bpmMax: 115 },
+  { name: "House", family: "House", origin: "Global", bpmMin: 118, bpmMax: 126 },
+  { name: "Deep House", family: "House", origin: "Global", bpmMin: 118, bpmMax: 124 },
+  { name: "Tech House", family: "House", origin: "Global", bpmMin: 124, bpmMax: 130 },
+  { name: "Progressive House", family: "House", origin: "Global", bpmMin: 124, bpmMax: 128 },
+  { name: "Tropical House", family: "House", origin: "Global", bpmMin: 118, bpmMax: 124 },
+  { name: "Future House", family: "House", origin: "Global", bpmMin: 124, bpmMax: 130 },
+  { name: "Bass House", family: "House", origin: "Global", bpmMin: 124, bpmMax: 130 },
+  { name: "Organic House", family: "House", origin: "Global", bpmMin: 118, bpmMax: 124 },
+  { name: "Indian House", family: "House", origin: "Indian", bpmMin: 120, bpmMax: 128 },
+  { name: "Techno", family: "Techno", origin: "Global", bpmMin: 128, bpmMax: 135 },
+  { name: "Acid Techno", family: "Techno", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Dub Techno", family: "Techno", origin: "Global", bpmMin: 115, bpmMax: 125 },
+  { name: "Minimal Techno", family: "Techno", origin: "Global", bpmMin: 120, bpmMax: 128 },
+  { name: "Industrial Techno", family: "Techno", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Hard Techno", family: "Techno", origin: "Global", bpmMin: 140, bpmMax: 150 },
+  { name: "Melodic Techno", family: "Techno", origin: "Global", bpmMin: 124, bpmMax: 130 },
+  { name: "EDM", family: "EDM", origin: "Global", bpmMin: 128, bpmMax: 140 },
+  { name: "Big Room", family: "EDM", origin: "Global", bpmMin: 128, bpmMax: 130 },
+  { name: "Festival Anthem", family: "EDM", origin: "Global", bpmMin: 128, bpmMax: 130 },
+  { name: "Progressive EDM", family: "EDM", origin: "Global", bpmMin: 128, bpmMax: 134 },
+  { name: "Electro House", family: "EDM", origin: "Global", bpmMin: 128, bpmMax: 132 },
+  { name: "Dutch House", family: "EDM", origin: "Global", bpmMin: 126, bpmMax: 130 },
+  { name: "Trap", family: "Trap", origin: "Global", bpmMin: 130, bpmMax: 150 },
+  { name: "Hard Trap", family: "Trap", origin: "Global", bpmMin: 140, bpmMax: 150 },
+  { name: "Miami Trap", family: "Trap", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Phonk", family: "Trap", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Drill", family: "Hip-Hop", origin: "Global", bpmMin: 130, bpmMax: 145 },
+  { name: "UK Drill", family: "Hip-Hop", origin: "Global", bpmMin: 135, bpmMax: 145 },
+  { name: "Lo-Fi", family: "Lo-Fi", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Chill Lo-Fi", family: "Lo-Fi", origin: "Global", bpmMin: 70, bpmMax: 85 },
+  { name: "Lo-Fi Hip Hop", family: "Lo-Fi", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Chillhop", family: "Lo-Fi", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Cyberpunk", family: "Cyberpunk", origin: "Global", bpmMin: 100, bpmMax: 118 },
+  { name: "Synthwave", family: "Synthwave", origin: "Global", bpmMin: 100, bpmMax: 115 },
+  { name: "Retrowave", family: "Synthwave", origin: "Global", bpmMin: 100, bpmMax: 115 },
+  { name: "Darksynth", family: "Synthwave", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Darkwave", family: "Cyberpunk", origin: "Global", bpmMin: 100, bpmMax: 120 },
+  { name: "Witch House", family: "Electronic", origin: "Global", bpmMin: 60, bpmMax: 90 },
+  { name: "Vaporwave", family: "Electronic", origin: "Global", bpmMin: 60, bpmMax: 90 },
+  { name: "Future Funk", family: "Electronic", origin: "Global", bpmMin: 100, bpmMax: 120 },
+  { name: "Hyperpop", family: "Pop", origin: "Global", bpmMin: 140, bpmMax: 170 },
+  { name: "Drum & Bass", family: "Drum & Bass", origin: "Global", bpmMin: 160, bpmMax: 175 },
+  { name: "Liquid Drum & Bass", family: "Drum & Bass", origin: "Global", bpmMin: 160, bpmMax: 170 },
+  { name: "Neurofunk", family: "Drum & Bass", origin: "Global", bpmMin: 170, bpmMax: 180 },
+  { name: "Jump-Up", family: "Drum & Bass", origin: "Global", bpmMin: 170, bpmMax: 180 },
+  { name: "Technical Drum & Bass", family: "Drum & Bass", origin: "Global", bpmMin: 170, bpmMax: 180 },
+  { name: "Jungle", family: "Drum & Bass", origin: "Global", bpmMin: 160, bpmMax: 170 },
+  { name: "Dubstep", family: "Dubstep", origin: "Global", bpmMin: 138, bpmMax: 145 },
+  { name: "Riddim", family: "Dubstep", origin: "Global", bpmMin: 138, bpmMax: 145 },
+  { name: "Brostep", family: "Dubstep", origin: "Global", bpmMin: 140, bpmMax: 150 },
+  { name: "Halftime", family: "Dubstep", origin: "Global", bpmMin: 70, bpmMax: 85 },
+  { name: "Trance", family: "Trance", origin: "Global", bpmMin: 128, bpmMax: 140 },
+  { name: "Psytrance", family: "Trance", origin: "Global", bpmMin: 135, bpmMax: 145 },
+  { name: "Goa Trance", family: "Trance", origin: "Global", bpmMin: 135, bpmMax: 145 },
+  { name: "Full On Psytrance", family: "Trance", origin: "Global", bpmMin: 140, bpmMax: 150 },
+  { name: "Progressive Trance", family: "Trance", origin: "Global", bpmMin: 128, bpmMax: 138 },
+  { name: "Uplifting Trance", family: "Trance", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Hardstyle", family: "Trance", origin: "Global", bpmMin: 150, bpmMax: 160 },
+  { name: "Hardcore", family: "Trance", origin: "Global", bpmMin: 160, bpmMax: 180 },
+  { name: "Gabber", family: "Trance", origin: "Global", bpmMin: 170, bpmMax: 190 },
+  { name: "UK Garage", family: "Electronic", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Grime", family: "Electronic", origin: "Global", bpmMin: 138, bpmMax: 145 },
+  { name: "UK Bass", family: "Electronic", origin: "Global", bpmMin: 135, bpmMax: 145 },
+  { name: "Bassline", family: "Electronic", origin: "Global", bpmMin: 130, bpmMax: 140 },
+  { name: "Breakbeat", family: "Electronic", origin: "Global", bpmMin: 125, bpmMax: 140 },
+  { name: "Big Beat", family: "Electronic", origin: "Global", bpmMin: 125, bpmMax: 135 },
+  { name: "Ambient", family: "Ambient", origin: "Global", bpmMin: 60, bpmMax: 90 },
+  { name: "Ambient Techno", family: "Ambient", origin: "Global", bpmMin: 110, bpmMax: 125 },
+  { name: "Downtempo", family: "Ambient", origin: "Global", bpmMin: 90, bpmMax: 110 },
+  { name: "Chillout", family: "Ambient", origin: "Global", bpmMin: 90, bpmMax: 110 },
+  { name: "Trip-Hop", family: "Ambient", origin: "Global", bpmMin: 85, bpmMax: 100 },
+  { name: "IDM", family: "Electronic", origin: "Global", bpmMin: 120, bpmMax: 150 },
+  { name: "Glitch", family: "Electronic", origin: "Global", bpmMin: 120, bpmMax: 150 },
+  { name: "Electro", family: "Electro", origin: "Global", bpmMin: 120, bpmMax: 130 },
+  { name: "EBM", family: "Electro", origin: "Global", bpmMin: 120, bpmMax: 135 },
+  { name: "Dark Electro", family: "Electro", origin: "Global", bpmMin: 120, bpmMax: 135 },
+  { name: "Electroclash", family: "Electro", origin: "Global", bpmMin: 120, bpmMax: 130 },
+  { name: "Synthpop", family: "Pop", origin: "Global", bpmMin: 110, bpmMax: 125 },
+  { name: "New Wave", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Hip-Hop", family: "Hip-Hop", origin: "Global", bpmMin: 85, bpmMax: 100 },
+  { name: "Boom Bap", family: "Hip-Hop", origin: "Global", bpmMin: 85, bpmMax: 95 },
+  { name: "Conscious Hip Hop", family: "Hip-Hop", origin: "Global", bpmMin: 85, bpmMax: 95 },
+  { name: "Cloud Rap", family: "Hip-Hop", origin: "Global", bpmMin: 65, bpmMax: 75 },
+  { name: "R&B", family: "R&B", origin: "Global", bpmMin: 60, bpmMax: 90 },
+  { name: "Neo-Soul", family: "R&B", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Soul", family: "Soul", origin: "Global", bpmMin: 90, bpmMax: 120 },
+  { name: "Funk", family: "Funk", origin: "Global", bpmMin: 100, bpmMax: 120 },
+  { name: "Disco", family: "Disco", origin: "Global", bpmMin: 115, bpmMax: 125 },
+  { name: "Nu-Disco", family: "Disco", origin: "Global", bpmMin: 115, bpmMax: 125 },
+  { name: "Reggae", family: "Reggae", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Roots Reggae", family: "Reggae", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Dub", family: "Reggae", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Dancehall", family: "Reggae", origin: "Global", bpmMin: 90, bpmMax: 110 },
+  { name: "Reggaeton", family: "Latin", origin: "Latin", bpmMin: 90, bpmMax: 100 },
+  { name: "Ska", family: "Reggae", origin: "Global", bpmMin: 140, bpmMax: 160 },
+  { name: "Rocksteady", family: "Reggae", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Afrobeat", family: "Afro", origin: "African", bpmMin: 100, bpmMax: 115 },
+  { name: "Afrobeats", family: "Afro", origin: "African", bpmMin: 100, bpmMax: 115 },
+  { name: "Amapiano", family: "Afro", origin: "African", bpmMin: 110, bpmMax: 120 },
+  { name: "Afro House", family: "Afro", origin: "African", bpmMin: 118, bpmMax: 124 },
+  { name: "Afro-Fusion", family: "Afro", origin: "African", bpmMin: 100, bpmMax: 120 },
+  { name: "Salsa", family: "Latin", origin: "Latin", bpmMin: 170, bpmMax: 200 },
+  { name: "Bachata", family: "Latin", origin: "Latin", bpmMin: 120, bpmMax: 140 },
+  { name: "Cumbia", family: "Latin", origin: "Latin", bpmMin: 90, bpmMax: 110 },
+  { name: "Rock", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Classic Rock", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Progressive Rock", family: "Rock", origin: "Global", bpmMin: 100, bpmMax: 140 },
+  { name: "Psychedelic Rock", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 150 },
+  { name: "Hard Rock", family: "Rock", origin: "Global", bpmMin: 130, bpmMax: 150 },
+  { name: "Grunge", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Alternative Rock", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Indie Rock", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Post-Rock", family: "Rock", origin: "Global", bpmMin: 100, bpmMax: 140 },
+  { name: "Shoegaze", family: "Rock", origin: "Global", bpmMin: 120, bpmMax: 140 },
+  { name: "Metal", family: "Metal", origin: "Global", bpmMin: 140, bpmMax: 180 },
+  { name: "Heavy Metal", family: "Metal", origin: "Global", bpmMin: 140, bpmMax: 180 },
+  { name: "Doom Metal", family: "Metal", origin: "Global", bpmMin: 60, bpmMax: 90 },
+  { name: "Black Metal", family: "Metal", origin: "Global", bpmMin: 180, bpmMax: 220 },
+  { name: "Death Metal", family: "Metal", origin: "Global", bpmMin: 180, bpmMax: 220 },
+  { name: "Progressive Metal", family: "Metal", origin: "Global", bpmMin: 140, bpmMax: 180 },
+  { name: "Metalcore", family: "Metal", origin: "Global", bpmMin: 160, bpmMax: 180 },
+  { name: "Jazz", family: "Jazz", origin: "Global", bpmMin: 120, bpmMax: 180 },
+  { name: "Bebop", family: "Jazz", origin: "Global", bpmMin: 180, bpmMax: 220 },
+  { name: "Modal Jazz", family: "Jazz", origin: "Global", bpmMin: 120, bpmMax: 160 },
+  { name: "Jazz Fusion", family: "Jazz", origin: "Global", bpmMin: 120, bpmMax: 160 },
+  { name: "Smooth Jazz", family: "Jazz", origin: "Global", bpmMin: 90, bpmMax: 120 },
+  { name: "Swing", family: "Jazz", origin: "Global", bpmMin: 150, bpmMax: 200 },
+  { name: "Big Band", family: "Jazz", origin: "Global", bpmMin: 150, bpmMax: 200 },
+  { name: "Blues", family: "Blues", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Delta Blues", family: "Blues", origin: "Global", bpmMin: 70, bpmMax: 90 },
+  { name: "Electric Blues", family: "Blues", origin: "Global", bpmMin: 100, bpmMax: 130 },
+  { name: "Classical", family: "Classical", origin: "Western", bpmMin: 60, bpmMax: 120 },
+  { name: "Baroque", family: "Classical", origin: "Western", bpmMin: 60, bpmMax: 120 },
+  { name: "Romantic", family: "Classical", origin: "Western", bpmMin: 60, bpmMax: 120 },
+  { name: "Neoclassical", family: "Classical", origin: "Western", bpmMin: 60, bpmMax: 120 },
+  { name: "Minimalism", family: "Classical", origin: "Western", bpmMin: 60, bpmMax: 120 },
+  { name: "Pop", family: "Pop", origin: "Global", bpmMin: 100, bpmMax: 130 },
+  { name: "K-pop", family: "Pop", origin: "East Asia", bpmMin: 120, bpmMax: 140 },
+  { name: "J-pop", family: "Pop", origin: "East Asia", bpmMin: 120, bpmMax: 140 },
+  { name: "Art Pop", family: "Pop", origin: "Global", bpmMin: 100, bpmMax: 130 },
+  { name: "Dream Pop", family: "Pop", origin: "Global", bpmMin: 90, bpmMax: 120 },
+  { name: "Electropop", family: "Pop", origin: "Global", bpmMin: 110, bpmMax: 125 },
+  { name: "Country", family: "Country", origin: "Global", bpmMin: 100, bpmMax: 130 },
+  { name: "Americana", family: "Country", origin: "Global", bpmMin: 90, bpmMax: 120 },
+  { name: "Bluegrass", family: "Country", origin: "Global", bpmMin: 120, bpmMax: 150 },
+  { name: "Folk", family: "Folk", origin: "Global", bpmMin: 80, bpmMax: 120 },
+  { name: "Indie Folk", family: "Folk", origin: "Global", bpmMin: 80, bpmMax: 120 },
+  { name: "Hindustani Classical", family: "Classical", origin: "Indian", bpmMin: 60, bpmMax: 120 },
+  { name: "Carnatic Classical", family: "Classical", origin: "Indian", bpmMin: 60, bpmMax: 120 },
+  { name: "Dhrupad", family: "Classical", origin: "Indian", bpmMin: 60, bpmMax: 90 },
+  { name: "Khayal", family: "Classical", origin: "Indian", bpmMin: 60, bpmMax: 120 },
+  { name: "Thumri", family: "Light Classical", origin: "Indian", bpmMin: 60, bpmMax: 100 },
+  { name: "Dadra", family: "Light Classical", origin: "Indian", bpmMin: 80, bpmMax: 120 },
+  { name: "Ghazal", family: "Light Classical", origin: "Indian", bpmMin: 60, bpmMax: 100 },
+  { name: "Bhajan", family: "Devotional", origin: "Indian", bpmMin: 60, bpmMax: 100 },
+  { name: "Kirtan", family: "Devotional", origin: "Indian", bpmMin: 80, bpmMax: 120 },
+  { name: "Qawwali", family: "Sufi", origin: "Indian", bpmMin: 90, bpmMax: 130 },
+  { name: "Sufi Music", family: "Sufi", origin: "Indian", bpmMin: 70, bpmMax: 110 },
+  { name: "Sufi Rock", family: "Sufi", origin: "Indian", bpmMin: 100, bpmMax: 140 },
+  { name: "Tappa", family: "Light Classical", origin: "Indian", bpmMin: 80, bpmMax: 120 },
+  { name: "Chaiti", family: "Light Classical", origin: "Indian", bpmMin: 80, bpmMax: 120 },
+  { name: "Kajri", family: "Light Classical", origin: "Indian", bpmMin: 80, bpmMax: 120 },
+  { name: "Hori", family: "Light Classical", origin: "Indian", bpmMin: 100, bpmMax: 140 },
+  { name: "Phag", family: "Light Classical", origin: "Indian", bpmMin: 100, bpmMax: 140 },
+  { name: "Bollywood Soundtrack", family: "Filmi", origin: "Indian", bpmMin: 90, bpmMax: 140 },
+  { name: "Indie Pop", family: "Pop", origin: "Indian", bpmMin: 90, bpmMax: 130 },
+  { name: "Mappila Songs", family: "Folk", origin: "Kerala", bpmMin: 80, bpmMax: 120 },
+  { name: "Oppana", family: "Folk", origin: "Kerala", bpmMin: 80, bpmMax: 120 },
+  { name: "Thiruvathira", family: "Folk", origin: "Kerala", bpmMin: 80, bpmMax: 120 },
+  { name: "Onam Songs", family: "Folk", origin: "Kerala", bpmMin: 80, bpmMax: 120 },
+  { name: "Theyyam Music", family: "Folk", origin: "Kerala", bpmMin: 90, bpmMax: 130 },
+  { name: "Pooram Music", family: "Folk", origin: "Kerala", bpmMin: 100, bpmMax: 140 },
+  { name: "Sopana Song", family: "Classical", origin: "Kerala", bpmMin: 60, bpmMax: 100 },
+  { name: "Kerala Folk", family: "Folk", origin: "Kerala", bpmMin: 80, bpmMax: 120 },
+  { name: "Malayalam Film Songs", family: "Filmi", origin: "Kerala", bpmMin: 90, bpmMax: 140 },
+  { name: "Kerala Fusion", family: "Fusion", origin: "Kerala", bpmMin: 90, bpmMax: 140 },
+  { name: "Malayalam Hip Hop", family: "Hip-Hop", origin: "Kerala", bpmMin: 85, bpmMax: 110 },
+  { name: "Kerala Indie", family: "Indie", origin: "Kerala", bpmMin: 90, bpmMax: 130 },
+  { name: "Bhangra", family: "Folk", origin: "Punjab", bpmMin: 120, bpmMax: 140 },
+  { name: "Giddha", family: "Folk", origin: "Punjab", bpmMin: 100, bpmMax: 130 },
+  { name: "Punjabi Folk", family: "Folk", origin: "Punjab", bpmMin: 100, bpmMax: 140 },
+  { name: "Rajasthani Folk", family: "Folk", origin: "Rajasthan", bpmMin: 90, bpmMax: 130 },
+  { name: "Manganiyar", family: "Folk", origin: "Rajasthan", bpmMin: 90, bpmMax: 130 },
+  { name: "Garba", family: "Folk", origin: "Gujarat", bpmMin: 120, bpmMax: 150 },
+  { name: "Dandiya", family: "Folk", origin: "Gujarat", bpmMin: 120, bpmMax: 150 },
+  { name: "Lavani", family: "Folk", origin: "Maharashtra", bpmMin: 120, bpmMax: 150 },
+  { name: "Powada", family: "Folk", origin: "Maharashtra", bpmMin: 100, bpmMax: 140 },
+  { name: "Bihu", family: "Folk", origin: "Assam", bpmMin: 120, bpmMax: 150 },
+  { name: "Baul", family: "Folk", origin: "Bengal", bpmMin: 80, bpmMax: 120 },
+  { name: "Rabindra Sangeet", family: "Classical", origin: "Bengal", bpmMin: 60, bpmMax: 100 },
+  { name: "Santhali", family: "Folk", origin: "Bengal", bpmMin: 100, bpmMax: 140 },
+  { name: "Karagattam", family: "Folk", origin: "Tamil Nadu", bpmMin: 110, bpmMax: 140 },
+  { name: "Yakshagana", family: "Folk", origin: "Karnataka", bpmMin: 100, bpmMax: 140 },
+  { name: "Andhra Folk", family: "Folk", origin: "Indian", bpmMin: 100, bpmMax: 140 },
 ];
 
-const REGIONS = ["Kerala", "Tamil Nadu", "Karnataka", "North India", "Punjab", "Bengal", "Global"];
+const REGIONS = ["Kerala", "Tamil Nadu", "Karnataka", "North India", "Punjab", "Bengal", "Gujarat", "Rajasthan", "Global", "Western", "African", "Latin", "Middle East", "East Asia"];
 const MOODS = ["peaceful", "energetic", "intense", "dreamy", "mystical", "celebratory"];
 const RASAS = ["Sringara", "Hasya", "Karuna", "Raudra", "Veera", "Bhayanaka", "Bibhatsa", "Adbhuta", "Shanta"];
-const KEYS = ["C Minor", "D Minor", "E Minor", "F Minor", "F# Minor", "G Minor", "A Minor", "B Minor", "C Major", "D Major", "E Major", "G Major", "A Major"];
+const KEYS = ["C Minor", "D Minor", "E Minor", "F Minor", "F# Minor", "G Minor", "A Minor", "B Minor", "Bb Minor", "Eb Minor", "C Major", "D Major", "E Major", "F Major", "G Major", "A Major", "Bb Major", "Eb Major", "Ab Major", "Db Major"];
+const BPM_CHOICES = [60, 70, 80, 90, 100, 110, 120, 128, 130, 140, 150, 160];
 
-// Rule of Three: every layer blends one traditional and one electronic voice.
+// Rule of Three: every Auto layer blends one traditional and one electronic voice.
 const LAYERS = {
-  rhythm: { traditional: ["Chenda", "Mridangam", "Thavil", "Kanjira", "Ghatam", "Tabla"], electronic: ["808", "Drum Machine", "Glitch Percussion"] },
-  lead: { traditional: ["Veena", "Bansuri", "Nadaswaram", "Sarod", "Sitar", "Carnatic Violin"], electronic: ["Synth Lead", "Cyber Lead"] },
-  bed: { traditional: ["Tanpura", "Shruti Box", "Harmonium"], electronic: ["Ambient Pads", "Drone Texture"] },
+  rhythm: {
+    traditional: ["Chenda", "Mridangam", "Thavil", "Kanjira", "Ghatam", "Tabla", "Maddalam", "Thayambaka", "Dholak", "Dhol", "Djembe", "Conga", "Bongo", "Darbuka", "Frame Drum", "Tambourine", "Shaker", "Woodblock", "Agogo", "Bodhrán"],
+    electronic: ["808", "Drum Machine", "Glitch Percussion", "Trap Hi-Hats", "Rolling Hi-Hats", "Clap Stack", "Breakbeat Drums", "Techno Kick", "DnB Breaks", "Footwork Cuts", "Percussion Loop"],
+  },
+  lead: {
+    traditional: ["Veena", "Bansuri", "Nadaswaram", "Sarod", "Sitar", "Carnatic Violin", "Shehnai", "Santoor", "Sarangi", "Esraj", "Dilruba", "Rudra Veena", "Kamancha", "Rabab", "Dotara", "Ektara", "Ney", "Oud", "Acoustic Guitar", "Flute", "Saxophone", "Clarinet", "Trumpet", "Cello", "Viola", "Harp", "Mandolin", "Kalimba", "Mbira", "Kora", "Steel Pan"],
+    electronic: ["Synth Lead", "Cyber Lead", "FM Keys", "Pluck Synth", "Supersaw Lead", "Acid Lead", "Chip Lead", "Vocal Chops", "Vocoder", "Electric Guitar Solo"],
+  },
+  bed: {
+    traditional: ["Tanpura", "Shruti Box", "Harmonium", "Esraj Drone", "Bagpipe Drone", "Didgeridoo"],
+    electronic: ["Ambient Pads", "Drone Texture", "Reverb Wash", "Tape Saturation", "Vinyl Crackle", "Field Recordings", "Rain Ambience", "City Ambience", "Space Drone", "Sub Bass Drone", "Choir Pad", "Glass Pad"],
+  },
 };
 
-// Prompt scaffold labels per output language. Proper nouns keep their standard transliteration.
+/* ---------- Prompt scaffold translations (proper nouns keep standard transliteration) ---------- */
+
 const TEXT = {
   English: { fusion_instrumental: "fusion instrumental", raga: "Raga", tala: "Tala", beats: "beats", rhythm: "Rhythm", lead: "Lead", bed: "Bed", mood: "Mood", rasa: "Rasa", language: "Language", arohana: "Arohana", avarohana: "Avarohana", gamaka: "Gamaka" },
   Malayalam: { fusion_instrumental: "ഫ്യൂഷൻ ഇൻസ്ട്രുമെന്റൽ", raga: "രാഗം", tala: "താളം", beats: "ബീറ്റ്സ്", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്", mood: "മൂഡ്", rasa: "രസം", language: "ഭാഷ", arohana: "ആരോഹണം", avarohana: "അവരോഹണം", gamaka: "ഗമകം" },
   Hindi: { fusion_instrumental: "फ्यूज़न इंस्ट्रुमेंटल", raga: "राग", tala: "ताल", beats: "बीट्स", rhythm: "रिदम", lead: "लीड", bed: "बेड", mood: "मूड", rasa: "रस", language: "भाषा", arohana: "आरोहण", avarohana: "अवरोहण", gamaka: "गमक" },
+  Tamil: { fusion_instrumental: "ஃப்யூஷன் இன்ஸ்ட்ருமென்டல்", raga: "இராகம்", tala: "தாளம்", beats: "பீட்ஸ்", rhythm: "ரிதம்", lead: "லீட்", bed: "பெட்", mood: "மூட்", rasa: "ரஸம்", language: "மொழி", arohana: "ஆரோகணம்", avarohana: "அவரோகணம்", gamaka: "கமகம்" },
+  Telugu: { fusion_instrumental: "ఫ్యూజన్ ఇన్స్ట్రుమెంటల్", raga: "రాగం", tala: "తాళం", beats: "బీట్స్", rhythm: "రిథం", lead: "లీడ్", bed: "బెడ్", mood: "మూడ్", rasa: "రస", language: "భాష", arohana: "ఆరోహణ", avarohana: "అవరోహణ", gamaka: "గమక" },
+  Kannada: { fusion_instrumental: "ಫ್ಯೂಷನ್ ಇನ್ಸ್ಟ್ರುಮೆಂಟಲ್", raga: "ರಾಗ", tala: "ತಾಳ", beats: "ಬೀಟ್ಸ್", rhythm: "ರಿದಮ್", lead: "ಲೀಡ್", bed: "ಬೆಡ್", mood: "ಮೂಡ್", rasa: "ರಸ", language: "ಭಾಷೆ", arohana: "ಆರೋಹಣ", avarohana: "ಅವರೋಹಣ", gamaka: "ಗಮಕ" },
 };
 
 const REGION_NAMES = {
-  English: { Kerala: "Kerala", "Tamil Nadu": "Tamil Nadu", Karnataka: "Karnataka", "North India": "North India", Punjab: "Punjab", Bengal: "Bengal", Global: "Global" },
-  Malayalam: { Kerala: "കേരളം", "Tamil Nadu": "തമിഴ്‌നാട്", Karnataka: "കർണാടക", "North India": "ഉത്തര ഇന്ത്യ", Punjab: "പഞ്ചാബ്", Bengal: "ബംഗാൾ", Global: "ആഗോളം" },
-  Hindi: { Kerala: "केरल", "Tamil Nadu": "तमिलनाडु", Karnataka: "कर्नाटक", "North India": "उत्तरी भारत", Punjab: "पंजाब", Bengal: "बंगाल", Global: "वैश्विक" },
+  English: { Kerala: "Kerala", "Tamil Nadu": "Tamil Nadu", Karnataka: "Karnataka", "North India": "North India", Punjab: "Punjab", Bengal: "Bengal", Gujarat: "Gujarat", Rajasthan: "Rajasthan", Global: "Global", Western: "Western", African: "African", Latin: "Latin", "Middle East": "Middle East", "East Asia": "East Asia" },
+  Malayalam: { Kerala: "കേരളം", "Tamil Nadu": "തമിഴ്‌നാട്", Karnataka: "കർണാടക", "North India": "ഉത്തര ഇന്ത്യ", Punjab: "പഞ്ചാബ്", Bengal: "ബംഗാൾ", Gujarat: "ഗുജറാത്ത്", Rajasthan: "രാജസ്ഥാൻ", Global: "ആഗോളം", Western: "പടിഞ്ഞാറൻ", African: "ആഫ്രിക്കൻ", Latin: "ലാറ്റിൻ", "Middle East": "മധ്യപൂർവ്വം", "East Asia": "കിഴക്കൻ ഏഷ്യ" },
+  Hindi: { Kerala: "केरल", "Tamil Nadu": "तमिलनाडु", Karnataka: "कर्नाटक", "North India": "उत्तरी भारत", Punjab: "पंजाब", Bengal: "बंगाल", Gujarat: "गुजरात", Rajasthan: "राजस्थान", Global: "वैश्विक", Western: "पश्चिमी", African: "अफ्रीकी", Latin: "लैटिन", "Middle East": "मध्य पूर्व", "East Asia": "पूर्वी एशिया" },
+  Tamil: { Kerala: "கேரளா", "Tamil Nadu": "தமிழ்நாடு", Karnataka: "கர்நாடகா", "North India": "வடக்கு இந்தியா", Punjab: "பஞ்சாப்", Bengal: "வங்காளம்", Gujarat: "குஜராத்", Rajasthan: "ராஜஸ்தான்", Global: "உலகளாவிய", Western: "மேற்கு", African: "ஆப்பிரிக்க", Latin: "லத்தீன்", "Middle East": "மத்திய கிழக்கு", "East Asia": "கிழக்கு ஆசியா" },
+  Telugu: { Kerala: "కేరళ", "Tamil Nadu": "తమిళనాడు", Karnataka: "కర్ణాటక", "North India": "ఉత్తర భారతదేశం", Punjab: "పంజాబ్", Bengal: "బెంగాల్", Gujarat: "గుజరాత్", Rajasthan: "రాజస్థాన్", Global: "ప్రపంచ", Western: "పాశ్చాత్య", African: "ఆఫ్రికన్", Latin: "లాటిన్", "Middle East": "మధ్య ప్రాచ్యం", "East Asia": "తూర్పు ఆసియా" },
+  Kannada: { Kerala: "ಕೇರಳ", "Tamil Nadu": "ತಮಿಳುನಾಡು", Karnataka: "ಕರ್ನಾಟಕ", "North India": "ಉತ್ತರ ಭಾರತ", Punjab: "ಪಂಜಾಬ್", Bengal: "ಬಂಗಾಳ", Gujarat: "ಗುಜರಾತ್", Rajasthan: "രാജസ്ഥാൻ", Global: "ಜಾಗತಿಕ", Western: "ಪಾಶ್ಚಾತ್ಯ", African: "ಆಫ್ರಿಕನ್", Latin: "ಲ್ಯಾಟಿನ್", "Middle East": "ಮಧ್ಯ ಪೂರ್ವ", "East Asia": "ಪೂರ್ವ ಏಷ್ಯಾ" },
 };
 
 const MOOD_NAMES = {
   English: { peaceful: "peaceful", energetic: "energetic", intense: "intense", dreamy: "dreamy", mystical: "mystical", celebratory: "celebratory" },
   Malayalam: { peaceful: "ശാന്തമായ", energetic: "ഊർജ്ജസ്വലമായ", intense: "തീവ്രമായ", dreamy: "സ്വപ്നതുല്യമായ", mystical: "നിഗൂഢമായ", celebratory: "ആഘോഷപരമായ" },
   Hindi: { peaceful: "शांत", energetic: "ऊर्जावान", intense: "तीव्र", dreamy: "स्वप्निल", mystical: "रहस्यमयी", celebratory: "उत्सवपूर्ण" },
+  Tamil: { peaceful: "அமைதியான", energetic: "உற்சாகமான", intense: "தீவிரமான", dreamy: "கனவுபோன்ற", mystical: "மர்மமான", celebratory: "கொண்டாட்டமான" },
+  Telugu: { peaceful: "ప్రశాంతమైన", energetic: "ఉత్సాహమైన", intense: "తీవ్రమైన", dreamy: "కలలాంటి", mystical: "రహస్యమైన", celebratory: "వేడుకల" },
+  Kannada: { peaceful: "ಶಾಂತವಾದ", energetic: "ಉತ್ಸಾಹದ", intense: "ತೀವ್ರವಾದ", dreamy: "ಕನಸಿನ", mystical: "ನಿಗೂಢವಾದ", celebratory: "ಆಚರಣೆಯ" },
 };
 
 const LANGUAGE_NAMES = {
-  English: { English: "English", Malayalam: "Malayalam", Hindi: "Hindi" },
-  Malayalam: { English: "ഇംഗ്ലീഷ്", Malayalam: "മലയാളം", Hindi: "ഹിന്ദി" },
-  Hindi: { English: "अंग्रेज़ी", Malayalam: "मलयालम", Hindi: "हिन्दी" },
+  English: { English: "English", Malayalam: "Malayalam", Hindi: "Hindi", Tamil: "Tamil", Telugu: "Telugu", Kannada: "Kannada" },
+  Malayalam: { English: "ഇംഗ്ലീഷ്", Malayalam: "മലയാളം", Hindi: "ഹിന്ദി", Tamil: "തമിഴ്", Telugu: "തെലുഗു", Kannada: "കന്നഡ" },
+  Hindi: { English: "अंग्रेज़ी", Malayalam: "मलयालम", Hindi: "हिन्दी", Tamil: "तमिल", Telugu: "तेलुगु", Kannada: "कन्नड़" },
+  Tamil: { English: "ஆங்கிலம்", Malayalam: "மலையாளம்", Hindi: "இந்தி", Tamil: "தமிழ்", Telugu: "தெலுங்கு", Kannada: "கன்னடம்" },
+  Telugu: { English: "ఇంగ్లీష్", Malayalam: "మలయాళం", Hindi: "హిందీ", Tamil: "తమిళం", Telugu: "తెలుగు", Kannada: "కన్నడం" },
+  Kannada: { English: "ಇಂಗ್ಲಿಷ್", Malayalam: "ಮಲಯಾಳಂ", Hindi: "ಹಿಂದಿ", Tamil: "ತಮಿಳು", Telugu: "ತೆಲುಗು", Kannada: "ಕನ್ನಡ" },
 };
 
-/* ---------- UI strings (interface language, independent of prompt language) ---------- */
+/* ---------- Interface strings (interface language is independent of prompt language) ---------- */
 
 const UI = {
   en: {
@@ -160,6 +416,10 @@ const UI = {
     copy: "Copy", copied: "Copied!", history: "History", load: "Load",
     noHistory: "No generated prompts saved yet.", loading: "Loading…",
     lock: "Lock field", unlock: "Unlock field",
+    auto: "Auto", none: "None", search: "Search…",
+    tabGenerator: "Generator", tabDatabase: "Database", tabHistory: "History",
+    genres: "Genres", ragas: "Ragas", instruments: "Instruments",
+    traditional: "Traditional", electronic: "Electronic",
     fields: { language: "Language", raga: "Raga", tala: "Tala", bpm: "BPM", key: "Key", region: "Region", genre: "Genre", mood: "Mood", rasa: "Rasa", rhythm: "Rhythm", lead: "Lead", bed: "Bed" },
   },
   ml: {
@@ -170,6 +430,10 @@ const UI = {
     copy: "പകർത്തുക", copied: "പകർത്തി!", history: "ചരിത്രം", load: "ലോഡ്",
     noHistory: "സംരക്ഷിച്ച പ്രോംപ്റ്റുകൾ ഇല്ല.", loading: "ലോഡ് ചെയ്യുന്നു…",
     lock: "ഫീൽഡ് ലോക്ക് ചെയ്യൂ", unlock: "ഫീൽഡ് അൺലോക്ക് ചെയ്യൂ",
+    auto: "ഓട്ടോ", none: "ഒന്നുമില്ല", search: "തിരയുക…",
+    tabGenerator: "ജനറേറ്റർ", tabDatabase: "ഡാറ്റാബೇಸ್", tabHistory: "ചരിത്രം",
+    genres: "ജോണറുകൾ", ragas: "രാഗങ്ങൾ", instruments: "വാദ്യങ്ങൾ",
+    traditional: "പരമ്പരാഗതം", electronic: "ഇലക്ട്രോണിക്",
     fields: { language: "ഭാഷ", raga: "രാഗം", tala: "താളം", bpm: "BPM", key: "കീ", region: "പ്രദേശം", genre: "ജോണർ", mood: "മൂഡ്", rasa: "രസം", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്" },
   },
   hi: {
@@ -180,12 +444,19 @@ const UI = {
     copy: "कॉपी करें", copied: "कॉपी हो गया!", history: "इतिहास", load: "लोड",
     noHistory: "अभी कोई प्रॉम्प्ट सहेजा नहीं गया।", loading: "लोड हो रहा है…",
     lock: "फ़ील्ड लॉक करें", unlock: "फ़ील्ड अनलॉक करें",
+    auto: "ऑटो", none: "कोई नहीं", search: "खोजें…",
+    tabGenerator: "जनरेटर", tabDatabase: "डेटाबेस", tabHistory: "इतिहास",
+    genres: "जॉनर", ragas: "राग", instruments: "वाद्य",
+    traditional: "पारंपरिक", electronic: "इलेक्ट्रॉनिक",
     fields: { language: "भाषा", raga: "राग", tala: "ताल", bpm: "BPM", key: "की", region: "क्षेत्र", genre: "जॉनर", mood: "मूड", rasa: "रस", rhythm: "रिदम", lead: "लीड", bed: "बेड" },
   },
 };
 
 const LANG_OPTIONS = [{ id: "en", label: "EN" }, { id: "ml", label: "മല" }, { id: "hi", label: "हिं" }];
+const TAB_OPTIONS = [{ id: "generator", key: "tabGenerator" }, { id: "database", key: "tabDatabase" }, { id: "history", key: "tabHistory" }];
+const DB_CATS = [{ id: "genres", key: "genres" }, { id: "ragas", key: "ragas" }, { id: "instruments", key: "instruments" }];
 const FIELD_ORDER = ["language", "raga", "tala", "bpm", "key", "region", "genre", "mood", "rasa", "rhythm", "lead", "bed"];
+const UI_TO_PROMPT = { en: "English", ml: "Malayalam", hi: "Hindi" };
 
 /* ---------- Storage (personal use: browser localStorage, no server) ---------- */
 
@@ -195,66 +466,100 @@ const storage = typeof localStorage !== "undefined"
 
 const state = {
   lang: storage.getItem("ragafusion-lang") || "en",
+  tab: "generator",
   fields: null,
   locks: new Set(),
+  noneFields: new Set(),
+  openDropdown: null,
+  dropdownQuery: "",
   short: "",
   enhanced: "",
   history: JSON.parse(storage.getItem("ragafusion-history") || "[]"),
+  dbCat: "genres",
+  dbQuery: "",
 };
 
 function saveHistory() {
   storage.setItem("ragafusion-history", JSON.stringify(state.history));
 }
 
-/* ---------- Generation (mirrors the curated rules) ---------- */
+/* ---------- Generation ---------- */
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-function renderShort(fields, raga, tala) {
-  const t = TEXT[fields.language];
-  return [
-    `${REGION_NAMES[fields.language][fields.region]} · ${fields.genre} ${t.fusion_instrumental}`,
-    `${t.raga} ${raga.name} (${raga.tradition})`,
-    `${t.tala} ${tala.name} (${tala.beats} ${t.beats})`,
-    `${fields.bpm} BPM · ${fields.key}`,
-    `${t.rhythm}: ${fields.rhythm}`,
-    `${t.lead}: ${fields.lead}`,
-    `${t.bed}: ${fields.bed}`,
-    `${t.mood}: ${MOOD_NAMES[fields.language][fields.mood]} · ${t.rasa}: ${fields.rasa}`,
-    `${t.language}: ${LANGUAGE_NAMES[fields.language][fields.language]}`,
-  ].join(" | ");
+function promptLanguage(fields) {
+  const language = fields.language ?? UI_TO_PROMPT[state.lang] ?? "English";
+  return TEXT[language] ? language : "English";
 }
 
-function renderDetails(fields, raga, tala) {
-  const t = TEXT[fields.language];
-  return `${t.raga} ${raga.name} (${raga.tradition}): ${t.arohana} ${raga.arohana}; ${t.avarohana} ${raga.avarohana}; ${t.gamaka}: ${raga.gamaka}.\n`
-    + `${t.tala} ${tala.name}: ${tala.beats} ${t.beats} (${tala.pattern}).`;
-}
+function buildPrompts(fields) {
+  const language = promptLanguage(fields);
+  const t = TEXT[language];
+  const raga = fields.raga ? RAGAS.find((r) => r.name === fields.raga) : null;
+  const tala = fields.tala ? TALAS.find((x) => x.name === fields.tala) : null;
+  const segments = [];
 
-function generate(locks = {}) {
-  const fields = {};
-  fields.language = locks.language ?? pick(LANGUAGES);
-  const raga = locks.raga ? RAGAS.find((r) => r.name === locks.raga) : pick(RAGAS);
-  const tala = locks.tala ? TALAS.find((t) => t.name === locks.tala) : pick(TALAS);
-  const genre = locks.genre ? GENRES.find((g) => g.name === locks.genre) : pick(GENRES);
-  fields.raga = raga.name;
-  fields.tala = tala.name;
-  fields.genre = genre.name;
-  fields.key = locks.key ?? pick(KEYS);
-  fields.region = locks.region ?? pick(REGIONS);
-  fields.mood = locks.mood ?? pick(MOODS);
-  fields.rasa = locks.rasa ?? pick(RASAS);
+  const place = [fields.region ? REGION_NAMES[language][fields.region] : null, fields.genre].filter(Boolean).join(" · ");
+  segments.push(place ? `${place} ${t.fusion_instrumental}` : t.fusion_instrumental);
+  if (raga) segments.push(`${t.raga} ${raga.name} (${raga.tradition})`);
+  if (tala) segments.push(`${t.tala} ${tala.name} (${tala.beats} ${t.beats})`);
+  const tempoKey = [fields.bpm ? `${fields.bpm} BPM` : null, fields.key].filter(Boolean).join(" · ");
+  if (tempoKey) segments.push(tempoKey);
   for (const layer of ["rhythm", "lead", "bed"]) {
-    const L = LAYERS[layer];
-    fields[layer] = locks[layer] ?? `${pick(L.traditional)} + ${pick(L.electronic)}`;
+    if (fields[layer]) segments.push(`${t[layer]}: ${fields[layer]}`);
   }
-  fields.bpm = locks.bpm ?? randInt(genre.bpmMin, genre.bpmMax);
-  const short = renderShort(fields, raga, tala);
-  return { fields, short, enhanced: `${short}\n\n${renderDetails(fields, raga, tala)}` };
+  const feeling = [
+    fields.mood ? `${t.mood}: ${MOOD_NAMES[language][fields.mood]}` : null,
+    fields.rasa ? `${t.rasa}: ${fields.rasa}` : null,
+  ].filter(Boolean).join(" · ");
+  if (feeling) segments.push(feeling);
+  if (fields.language) segments.push(`${t.language}: ${LANGUAGE_NAMES[language][fields.language]}`);
+
+  const short = segments.join(" | ");
+  const details = [];
+  if (raga) details.push(`${t.raga} ${raga.name} (${raga.tradition}): ${t.arohana} ${raga.arohana}; ${t.avarohana} ${raga.avarohana}; ${t.gamaka}: ${raga.gamaka}.`);
+  if (tala) details.push(`${t.tala} ${tala.name}: ${tala.beats} ${t.beats} (${tala.pattern}).`);
+  return { short, enhanced: details.length ? `${short}\n\n${details.join("\n")}` : short };
 }
 
-/* ---------- UI ---------- */
+function generate(locks = {}, noneFields = new Set()) {
+  const fields = {};
+  fields.language = noneFields.has("language") ? null : (locks.language ?? pick(LANGUAGES));
+  const raga = noneFields.has("raga") ? null : (locks.raga ? RAGAS.find((r) => r.name === locks.raga) : pick(RAGAS));
+  const tala = noneFields.has("tala") ? null : (locks.tala ? TALAS.find((t) => t.name === locks.tala) : pick(TALAS));
+  const genre = noneFields.has("genre") ? null : (locks.genre ? GENRES.find((g) => g.name === locks.genre) : pick(GENRES));
+  fields.raga = raga ? raga.name : null;
+  fields.tala = tala ? tala.name : null;
+  fields.genre = genre ? genre.name : null;
+  fields.key = noneFields.has("key") ? null : (locks.key ?? pick(KEYS));
+  fields.region = noneFields.has("region") ? null : (locks.region ?? pick(REGIONS));
+  fields.mood = noneFields.has("mood") ? null : (locks.mood ?? pick(MOODS));
+  fields.rasa = noneFields.has("rasa") ? null : (locks.rasa ?? pick(RASAS));
+  for (const layer of ["rhythm", "lead", "bed"]) {
+    if (noneFields.has(layer)) {
+      fields[layer] = null;
+    } else if (locks[layer]) {
+      fields[layer] = locks[layer];
+    } else {
+      const L = LAYERS[layer];
+      fields[layer] = `${pick(L.traditional)} + ${pick(L.electronic)}`;
+    }
+  }
+  if (noneFields.has("bpm")) {
+    fields.bpm = null;
+  } else if (locks.bpm) {
+    fields.bpm = locks.bpm;
+  } else if (genre) {
+    fields.bpm = randInt(genre.bpmMin, genre.bpmMax);
+  } else {
+    fields.bpm = randInt(60, 180);
+  }
+  const prompts = buildPrompts(fields);
+  return { fields, short: prompts.short, enhanced: prompts.enhanced };
+}
+
+/* ---------- UI helpers ---------- */
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -262,36 +567,84 @@ const t = () => UI[state.lang];
 
 function fieldHint(field) {
   const f = state.fields;
-  if (!f) return "";
+  if (!f || f[field] === null || f[field] === undefined) return "";
   if (field === "raga") return RAGAS.find((r) => r.name === f.raga)?.tradition ?? "";
   if (field === "tala") return String(TALAS.find((x) => x.name === f.tala)?.beats ?? "");
   if (field === "genre") {
     const g = GENRES.find((x) => x.name === f.genre);
-    return g ? `${g.bpmMin}–${g.bpmMax} BPM` : "";
+    return g ? `${g.family} · ${g.origin} · ${g.bpmMin}–${g.bpmMax} BPM` : "";
   }
   return "";
 }
 
-function renderLangSwitch() {
-  $("lang-switch").innerHTML = LANG_OPTIONS.map((entry) =>
-    `<button type="button" class="${state.lang === entry.id ? "active" : ""}" onclick="setLang('${entry.id}')">${entry.label}</button>`
-  ).join("");
+function dropdownOptions(field) {
+  const simple = (arr) => arr.map((value) => ({ value, label: String(value) }));
+  if (field === "language") return simple(LANGUAGES);
+  if (field === "raga") return RAGAS.map((r) => ({ value: r.name, label: r.name, sub: r.tradition }));
+  if (field === "tala") return TALAS.map((x) => ({ value: x.name, label: x.name, sub: `${x.beats} beats` }));
+  if (field === "bpm") return simple(BPM_CHOICES);
+  if (field === "key") return simple(KEYS);
+  if (field === "region") return simple(REGIONS);
+  if (field === "genre") return GENRES.map((g) => ({ value: g.name, label: g.name, sub: `${g.family} · ${g.origin}` }));
+  if (field === "mood") return simple(MOODS);
+  if (field === "rasa") return simple(RASAS);
+  const L = LAYERS[field];
+  return [
+    ...L.traditional.map((value) => ({ value, label: value, group: "traditional" })),
+    ...L.electronic.map((value) => ({ value, label: value, group: "electronic" })),
+  ];
+}
+
+function renderDropdownOptions(field) {
+  const tr = t();
+  const query = state.dropdownQuery.trim().toLowerCase();
+  const rows = [];
+  rows.push(`<button type="button" class="dropdown-row special" onclick="selectAuto('${field}')">${esc(tr.auto)} · ↻</button>`);
+  rows.push(`<button type="button" class="dropdown-row special" onclick="selectNone('${field}')">${esc(tr.none)} · ∅</button>`);
+  let lastGroup = null;
+  for (const option of dropdownOptions(field)) {
+    const haystack = `${option.label} ${option.sub ?? ""} ${option.group ?? ""}`.toLowerCase();
+    if (query && !haystack.includes(query)) continue;
+    if (option.group && option.group !== lastGroup) {
+      lastGroup = option.group;
+      rows.push(`<div class="dropdown-group">${esc(tr[option.group])}</div>`);
+    }
+    rows.push(`<button type="button" class="dropdown-row" onclick="selectValue('${field}', ${JSON.stringify(option.value)})">${esc(option.label)}${option.sub ? `<span class="sub">${esc(option.sub)}</span>` : ""}</button>`);
+  }
+  const container = $(`dropdown-options-${field}`);
+  if (container) container.innerHTML = rows.join("") || `<div class="dropdown-group">—</div>`;
 }
 
 function renderFields() {
   const tr = t();
-  $("fields").innerHTML = FIELD_ORDER.map((field) => {
-    const locked = state.locks.has(field);
+  const open = state.openDropdown;
+  const overlay = open ? `<div class="dropdown-overlay" onclick="closeDropdown()"></div>` : "";
+  const cards = FIELD_ORDER.map((field) => {
+    const isLocked = state.locks.has(field);
+    const isNone = state.noneFields.has(field);
+    const mode = isNone ? tr.none : (isLocked ? tr.lock : tr.auto);
+    const value = state.fields ? (isNone ? tr.none : state.fields[field]) : tr.loading;
     const hint = fieldHint(field);
-    return `<div class="field${locked ? " locked" : ""}">
+    const dropdown = open === field ? `
+      <div class="dropdown">
+        <input id="dropdown-search-${field}" type="search" placeholder="${esc(tr.search)}" value="${esc(state.dropdownQuery)}" oninput="dropdownSearch('${field}', this.value)">
+        <div class="dropdown-options" id="dropdown-options-${field}"></div>
+      </div>` : "";
+    return `<div class="field${isLocked ? " locked" : ""}${isNone ? " none" : ""}">
       <div class="field-top">
         <span class="field-label">${esc(tr.fields[field])}</span>
-        <button type="button" class="lock-btn" title="${locked ? esc(tr.unlock) : esc(tr.lock)}" aria-label="${locked ? esc(tr.unlock) : esc(tr.lock)}" onclick="toggleLock('${field}')">${locked ? "🔒" : "🔓"}</button>
+        <span class="field-top-right">
+          <button type="button" class="mode-btn" onclick="openDropdown('${field}')">${esc(mode)} ▾</button>
+          <button type="button" class="lock-btn" title="${isLocked ? esc(tr.unlock) : esc(tr.lock)}" aria-label="${isLocked ? esc(tr.unlock) : esc(tr.lock)}" ${isNone ? "disabled" : ""} onclick="toggleLock('${field}')">${isLocked ? "🔒" : "🔓"}</button>
+        </span>
       </div>
-      <p class="field-value">${state.fields ? esc(state.fields[field]) : esc(tr.loading)}</p>
+      <p class="field-value">${esc(value)}</p>
       ${hint ? `<p class="field-hint">${esc(hint)}</p>` : ""}
+      ${dropdown}
     </div>`;
   }).join("");
+  $("fields").innerHTML = overlay + cards;
+  if (open) renderDropdownOptions(open);
 }
 
 function renderPrompts() {
@@ -320,9 +673,50 @@ function renderHistory() {
       </div>
       <div class="history-actions">
         <button type="button" onclick="loadHistory('${item.id}')">${esc(tr.load)}</button>
-        <button type="button" class="star" title="${esc(tr.history)}" onclick="toggleFavorite('${item.id}')">${item.favorite ? "⭐" : "☆"}</button>
+        <button type="button" class="star" onclick="toggleFavorite('${item.id}')">${item.favorite ? "⭐" : "☆"}</button>
       </div>
     </li>`).join("");
+}
+
+function renderDatabase() {
+  const tr = t();
+  $("db-cats").innerHTML = DB_CATS.map((cat) =>
+    `<button type="button" class="${state.dbCat === cat.id ? "active" : ""}" onclick="dbSetCat('${cat.id}')">${esc(tr[cat.key])}</button>`
+  ).join("");
+  $("db-search").placeholder = tr.search;
+  const query = state.dbQuery.trim().toLowerCase();
+  const matches = (text) => !query || text.toLowerCase().includes(query);
+  const list = $("db-list");
+  if (state.dbCat === "genres") {
+    const rows = GENRES.filter((g) => matches(`${g.name} ${g.family} ${g.origin}`));
+    list.innerHTML = rows.map((g) => `
+      <div class="db-row">
+        <div class="name">${esc(g.name)}</div>
+        <div class="meta">${esc(g.family)} · ${esc(g.origin)} · ${g.bpmMin}–${g.bpmMax} BPM</div>
+      </div>`).join("") || `<p class="muted">—</p>`;
+  } else if (state.dbCat === "ragas") {
+    const rows = RAGAS.filter((r) => matches(`${r.name} ${r.tradition}`));
+    list.innerHTML = rows.map((r) => `
+      <div class="db-row">
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta">${esc(r.tradition)}</div>
+        <div class="meta">${esc(r.arohana)} / ${esc(r.avarohana)}</div>
+        <div class="meta">Gamaka: ${esc(r.gamaka)}</div>
+      </div>`).join("") || `<p class="muted">—</p>`;
+  } else {
+    const groups = ["rhythm", "lead", "bed"].map((layer) => {
+      const L = LAYERS[layer];
+      const trad = L.traditional.filter((v) => matches(v));
+      const electro = L.electronic.filter((v) => matches(v));
+      if (!trad.length && !electro.length) return "";
+      return `<h2 class="section">${esc(tr.fields[layer])}</h2>
+        <div class="chips" style="margin-bottom:12px">
+          ${trad.map((v) => `<span class="chip trad">${esc(v)}</span>`).join("")}
+          ${electro.map((v) => `<span class="chip electro">${esc(v)}</span>`).join("")}
+        </div>`;
+    }).join("");
+    list.innerHTML = groups || `<p class="muted">—</p>`;
+  }
 }
 
 function render() {
@@ -334,10 +728,20 @@ function render() {
   $("btn-surprise").textContent = tr.surpriseMe;
   $("btn-randomize").textContent = tr.randomize;
   $("btn-track").textContent = tr.randomTrack;
-  renderLangSwitch();
+  $("lang-switch").innerHTML = LANG_OPTIONS.map((entry) =>
+    `<button type="button" class="${state.lang === entry.id ? "active" : ""}" onclick="setLang('${entry.id}')">${entry.label}</button>`
+  ).join("");
+  $("tabs").innerHTML = TAB_OPTIONS.map((tab) =>
+    `<button type="button" class="${state.tab === tab.id ? "active" : ""}" onclick="switchTab('${tab.id}')">${esc(tr[tab.key])}</button>`
+  ).join("");
+  $("generator-actions").hidden = state.tab !== "generator";
+  $("tab-generator").hidden = state.tab !== "generator";
+  $("tab-database").hidden = state.tab !== "database";
+  $("tab-history").hidden = state.tab !== "history";
   renderFields();
   renderPrompts();
   renderHistory();
+  if (state.tab === "database") renderDatabase();
 }
 
 /* ---------- Actions ---------- */
@@ -348,19 +752,86 @@ function setLang(lang) {
   render();
 }
 
-function toggleLock(field) {
-  if (state.locks.has(field)) state.locks.delete(field);
-  else state.locks.add(field);
+function switchTab(tab) {
+  state.tab = tab;
+  state.openDropdown = null;
+  render();
+}
+
+function openDropdown(field) {
+  state.openDropdown = state.openDropdown === field ? null : field;
+  state.dropdownQuery = "";
+  renderFields();
+  if (state.openDropdown) $(`dropdown-search-${field}`)?.focus();
+}
+
+function closeDropdown() {
+  state.openDropdown = null;
+  state.dropdownQuery = "";
   renderFields();
 }
 
+function dropdownSearch(field, value) {
+  state.dropdownQuery = value;
+  renderDropdownOptions(field);
+}
+
+function selectValue(field, value) {
+  if (!state.fields) return;
+  state.fields[field] = value;
+  state.locks.add(field);
+  state.noneFields.delete(field);
+  state.openDropdown = null;
+  state.dropdownQuery = "";
+  rebuild();
+}
+
+function selectNone(field) {
+  if (!state.fields) return;
+  state.noneFields.add(field);
+  state.locks.delete(field);
+  state.fields[field] = null;
+  state.openDropdown = null;
+  state.dropdownQuery = "";
+  rebuild();
+}
+
+function selectAuto(field) {
+  state.locks.delete(field);
+  state.noneFields.delete(field);
+  state.openDropdown = null;
+  state.dropdownQuery = "";
+  roll("roll");
+}
+
+function toggleLock(field) {
+  if (state.noneFields.has(field)) return;
+  if (state.locks.has(field)) {
+    state.locks.delete(field);
+    roll("roll");
+  } else {
+    state.locks.add(field);
+    renderFields();
+  }
+}
+
+function rebuild() {
+  const prompts = buildPrompts(state.fields);
+  state.short = prompts.short;
+  state.enhanced = prompts.enhanced;
+  render();
+}
+
 function roll(mode) {
-  if (mode === "surprise") state.locks = new Set();
+  if (mode === "surprise") {
+    state.locks = new Set();
+    state.noneFields = new Set();
+  }
   const locks = {};
   if (mode === "roll" && state.fields) {
     for (const field of state.locks) locks[field] = state.fields[field];
   }
-  const result = generate(locks);
+  const result = generate(locks, state.noneFields);
   state.fields = result.fields;
   state.short = result.short;
   state.enhanced = result.enhanced;
@@ -407,6 +878,7 @@ function loadHistory(id) {
   state.fields = item.fields;
   state.short = item.short;
   state.enhanced = item.enhanced;
+  state.tab = "generator";
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -417,6 +889,18 @@ function toggleFavorite(id) {
   item.favorite = !item.favorite;
   saveHistory();
   renderHistory();
+}
+
+function dbSetCat(cat) {
+  state.dbCat = cat;
+  state.dbQuery = "";
+  $("db-search").value = "";
+  renderDatabase();
+}
+
+function dbSearch(value) {
+  state.dbQuery = value;
+  renderDatabase();
 }
 
 function init() {
