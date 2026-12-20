@@ -25,6 +25,7 @@
   .field { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; position: relative; }
   .field.locked { border-color: #7c3aed; background: #1c1530; }
   .field.none { opacity: 0.65; }
+  .field.open { z-index: 50; }
   .field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #737373; }
   .field-top-right { display: flex; gap: 6px; align-items: center; }
@@ -49,6 +50,7 @@
   .prompt-text { margin: 0; font-size: 14px; color: #d4d4d4; white-space: pre-wrap; }
   .copy-btn { border: 1px solid #404040; background: transparent; color: #d4d4d4; border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
   .copy-btn:hover { border-color: #737373; color: #fff; }
+  .copy-btn:disabled { opacity: 0.4; cursor: default; }
   .history-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; }
   .history-text { margin: 0; font-size: 14px; color: #d4d4d4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .history-date { margin: 4px 0 0; font-size: 12px; color: #737373; }
@@ -103,6 +105,10 @@
 
   <div id="tab-history" hidden>
     <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h2 class="section" id="history-title" style="margin:0"></h2>
+        <button type="button" class="copy-btn" id="btn-clear-history" onclick="clearHistory()"></button>
+      </div>
       <h2 class="section" id="history-title"></h2>
       <p class="muted" id="history-empty" hidden></p>
       <ul class="history" id="history-list"></ul>
@@ -412,7 +418,7 @@ const UI = {
     title: "RagaFusion Studio",
     tagline: "Random multilingual AI music prompts — Indian classical meets global electronic.",
     surpriseMe: "Surprise Me", randomize: "Randomize", randomTrack: "Random Track",
-    shortPrompt: "Short prompt · Suno Style field", enhancedPrompt: "Enhanced prompt · Arohana, gamaka, tala cycle",
+    clearAll: "Clear all",
     copy: "Copy", copied: "Copied!", history: "History", load: "Load",
     noHistory: "No generated prompts saved yet.", loading: "Loading…",
     lock: "Lock field", unlock: "Unlock field",
@@ -426,7 +432,7 @@ const UI = {
     title: "രാഗഫ്യൂഷൻ സ്റ്റുഡിയോ",
     tagline: "റാൻഡം ബഹുഭാഷാ AI സംഗീത പ്രോംപ്റ്റുകൾ — ഇന്ത്യൻ ക്ലാസിക്കൽ ആഗോള ഇലക്ട്രോണിക്സുമായി.",
     surpriseMe: "അത്ഭുതപ്പെടുത്തൂ", randomize: "റാൻഡമൈസ്", randomTrack: "റാൻഡം ട്രാക്ക്",
-    shortPrompt: "ചുരുക്ക പ്രോംപ്റ്റ് · Suno Style ഫീൽഡ്", enhancedPrompt: "മെച്ചപ്പെടുത്തിയ പ്രോംപ്റ്റ് · ആരോഹണം, ഗമകം, താള ക്രമം",
+    clearAll: "എല്ലാം മായ്ക്കുക",
     copy: "പകർത്തുക", copied: "പകർത്തി!", history: "ചരിത്രം", load: "ലോഡ്",
     noHistory: "സംരക്ഷിച്ച പ്രോംപ്റ്റുകൾ ഇല്ല.", loading: "ലോഡ് ചെയ്യുന്നു…",
     lock: "ഫീൽഡ് ലോക്ക് ചെയ്യൂ", unlock: "ഫീൽഡ് അൺലോക്ക് ചെയ്യൂ",
@@ -440,7 +446,7 @@ const UI = {
     title: "रागफ्यूज़न स्टूडियो",
     tagline: "रैंडम बहुभाषी AI संगीत प्रॉम्प्ट — भारतीय शास्त्रीय और वैश्विक इलेक्ट्रॉनिक का संगम।",
     surpriseMe: "सरप्राइज़ मी", randomize: "रैंडमाइज़", randomTrack: "रैंडम ट्रैक",
-    shortPrompt: "छोटा प्रॉम्प्ट · Suno Style फ़ील्ड", enhancedPrompt: "वर्धित प्रॉम्प्ट · आरोहण, गमक, ताल चक्र",
+    clearAll: "सभी मिटाएँ",
     copy: "कॉपी करें", copied: "कॉपी हो गया!", history: "इतिहास", load: "लोड",
     noHistory: "अभी कोई प्रॉम्प्ट सहेजा नहीं गया।", loading: "लोड हो रहा है…",
     lock: "फ़ील्ड लॉक करें", unlock: "फ़ील्ड अनलॉक करें",
@@ -453,6 +459,9 @@ const UI = {
 };
 
 const LANG_OPTIONS = [{ id: "en", label: "EN" }, { id: "ml", label: "മല" }, { id: "hi", label: "हिं" }];
+
+// Prompt card titles always stay in English script, in every interface language.
+const PROMPT_TITLES = { short: "Short prompt · Suno Style field", enhanced: "Enhanced prompt · Arohana, gamaka, tala cycle" };
 const TAB_OPTIONS = [{ id: "generator", key: "tabGenerator" }, { id: "database", key: "tabDatabase" }, { id: "history", key: "tabHistory" }];
 const DB_CATS = [{ id: "genres", key: "genres" }, { id: "ragas", key: "ragas" }, { id: "instruments", key: "instruments" }];
 const FIELD_ORDER = ["language", "raga", "tala", "bpm", "key", "region", "genre", "mood", "rasa", "rhythm", "lead", "bed"];
@@ -595,24 +604,39 @@ function dropdownOptions(field) {
   ];
 }
 
+function filterDropdownOptions(field, query) {
+  const q = query.trim().toLowerCase();
+  const options = dropdownOptions(field);
+  if (!q) return options;
+  return options.filter((option) =>
+    `${option.label} ${option.sub ?? ""} ${option.group ?? ""}`.toLowerCase().includes(q)
+  );
+}
+
+const dropdownRegistry = {};
+
 function renderDropdownOptions(field) {
   const tr = t();
-  const query = state.dropdownQuery.trim().toLowerCase();
   const rows = [];
   rows.push(`<button type="button" class="dropdown-row special" onclick="selectAuto('${field}')">${esc(tr.auto)} · ↻</button>`);
   rows.push(`<button type="button" class="dropdown-row special" onclick="selectNone('${field}')">${esc(tr.none)} · ∅</button>`);
+  const options = filterDropdownOptions(field, state.dropdownQuery);
+  dropdownRegistry[field] = options;
   let lastGroup = null;
-  for (const option of dropdownOptions(field)) {
-    const haystack = `${option.label} ${option.sub ?? ""} ${option.group ?? ""}`.toLowerCase();
-    if (query && !haystack.includes(query)) continue;
+  options.forEach((option, index) => {
     if (option.group && option.group !== lastGroup) {
       lastGroup = option.group;
       rows.push(`<div class="dropdown-group">${esc(tr[option.group])}</div>`);
     }
-    rows.push(`<button type="button" class="dropdown-row" onclick="selectValue('${field}', ${JSON.stringify(option.value)})">${esc(option.label)}${option.sub ? `<span class="sub">${esc(option.sub)}</span>` : ""}</button>`);
-  }
+    rows.push(`<button type="button" class="dropdown-row" onclick="selectValueAt('${field}', ${index})">${esc(option.label)}${option.sub ? `<span class="sub">${esc(option.sub)}</span>` : ""}</button>`);
+  });
   const container = $(`dropdown-options-${field}`);
   if (container) container.innerHTML = rows.join("") || `<div class="dropdown-group">—</div>`;
+}
+
+function selectValueAt(field, index) {
+  const option = dropdownRegistry[field]?.[index];
+  if (option) selectValue(field, option.value);
 }
 
 function renderFields() {
@@ -630,7 +654,7 @@ function renderFields() {
         <input id="dropdown-search-${field}" type="search" placeholder="${esc(tr.search)}" value="${esc(state.dropdownQuery)}" oninput="dropdownSearch('${field}', this.value)">
         <div class="dropdown-options" id="dropdown-options-${field}"></div>
       </div>` : "";
-    return `<div class="field${isLocked ? " locked" : ""}${isNone ? " none" : ""}">
+    return `<div class="field${isLocked ? " locked" : ""}${isNone ? " none" : ""}${open === field ? " open" : ""}">
       <div class="field-top">
         <span class="field-label">${esc(tr.fields[field])}</span>
         <span class="field-top-right">
@@ -651,11 +675,11 @@ function renderPrompts() {
   const tr = t();
   $("prompts").innerHTML = state.short ? `
     <section class="prompt-card">
-      <div class="prompt-head"><h2>${esc(tr.shortPrompt)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('short', this)">${esc(tr.copy)}</button></div>
+      <div class="prompt-head"><h2>${esc(PROMPT_TITLES.short)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('short', this)">${esc(tr.copy)}</button></div>
       <p class="prompt-text">${esc(state.short)}</p>
     </section>
     <section class="prompt-card">
-      <div class="prompt-head"><h2>${esc(tr.enhancedPrompt)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('enhanced', this)">${esc(tr.copy)}</button></div>
+      <div class="prompt-head"><h2>${esc(PROMPT_TITLES.enhanced)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('enhanced', this)">${esc(tr.copy)}</button></div>
       <p class="prompt-text">${esc(state.enhanced)}</p>
     </section>` : "";
 }
@@ -663,6 +687,8 @@ function renderPrompts() {
 function renderHistory() {
   const tr = t();
   $("history-title").textContent = tr.history;
+  $("btn-clear-history").textContent = tr.clearAll;
+  $("btn-clear-history").disabled = state.history.length === 0;
   $("history-empty").hidden = state.history.length > 0;
   $("history-empty").textContent = tr.noHistory;
   $("history-list").innerHTML = state.history.map((item) => `
@@ -881,6 +907,12 @@ function loadHistory(id) {
   state.tab = "generator";
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function clearHistory() {
+  state.history = [];
+  saveHistory();
+  renderHistory();
 }
 
 function toggleFavorite(id) {
