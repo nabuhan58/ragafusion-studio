@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RagaFusion Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0a0a0f;
+    color: #f5f5f5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 1024px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+  header { display: flex; flex-direction: column; gap: 12px; }
+  .header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
+  .tagline { color: #a3a3a3; font-size: 14px; margin: 0; }
+  .lang-switch { display: flex; gap: 4px; border: 1px solid #262626; border-radius: 8px; padding: 4px; }
+  .lang-switch button { border: 0; background: transparent; color: #a3a3a3; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .lang-switch button.active { background: #404040; color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.action { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; border: 1px solid #404040; background: transparent; color: #e5e5e5; }
+  button.action:hover { border-color: #737373; }
+  button.action.primary { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 600; }
+  button.action.primary:hover { background: #8b5cf6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .field { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; }
+  .field.locked { border-color: #7c3aed; background: #1c1530; }
+  .field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #737373; }
+  .lock-btn { background: none; border: 0; cursor: pointer; font-size: 16px; line-height: 1; padding: 0; }
+  .field-value { margin: 4px 0 0; font-size: 14px; font-weight: 500; color: #f5f5f5; word-break: break-word; }
+  .field-hint { margin: 2px 0 0; font-size: 12px; color: #737373; }
+  .prompt-card { border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 16px; }
+  .prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .prompt-head h2 { font-size: 14px; margin: 0; color: #e5e5e5; }
+  .prompt-text { margin: 0; font-size: 14px; color: #d4d4d4; white-space: pre-wrap; }
+  .copy-btn { border: 1px solid #404040; background: transparent; color: #d4d4d4; border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+  .copy-btn:hover { border-color: #737373; color: #fff; }
+  .history-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid #262626; background: #141419; border-radius: 12px; padding: 12px; }
+  .history-text { margin: 0; font-size: 14px; color: #d4d4d4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history-date { margin: 4px 0 0; font-size: 12px; color: #737373; }
+  .history-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+  .history-actions button { border: 1px solid #404040; background: transparent; color: #d4d4d4; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .history-actions button.star { border: 0; font-size: 16px; padding: 0 4px; }
+  .muted { color: #737373; font-size: 14px; }
+  h2.section { font-size: 14px; color: #e5e5e5; margin: 0 0 8px; }
+  ul.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+<main class="container">
+  <header>
+    <div class="header-row">
+      <h1 id="title">RagaFusion Studio</h1>
+      <div class="lang-switch" id="lang-switch"></div>
+    </div>
+    <p class="tagline" id="tagline"></p>
+    <div class="actions">
+      <button class="action primary" id="btn-surprise"></button>
+      <button class="action" id="btn-randomize"></button>
+      <button class="action" id="btn-track"></button>
+    </div>
+  </header>
+  <section class="grid" id="fields" aria-label="Fields"></section>
+  <div id="prompts" style="display:flex;flex-direction:column;gap:12px"></div>
+  <section>
+    <h2 class="section" id="history-title"></h2>
+    <p class="muted" id="history-empty" hidden></p>
+    <ul class="history" id="history-list"></ul>
+  </section>
+</main>
+<script>
+"use strict";
+
+/* ---------- Curated music-theory data (fixed reference, no model calls) ---------- */
+
+const LANGUAGES = ["English", "Malayalam", "Hindi"];
+
+const RAGAS = [
+  { name: "Mohanam", tradition: "Carnatic", arohana: "S R2 G3 P S", avarohana: "S P G3 R2 S", gamaka: "R2, G3" },
+  { name: "Kalyani", tradition: "Carnatic", arohana: "S R2 G3 M2 P D2 N3 S", avarohana: "S N3 D2 P M2 G3 R2 S", gamaka: "N3, D2" },
+  { name: "Shankarabharanam", tradition: "Carnatic", arohana: "S R2 G3 M1 P D2 N3 S", avarohana: "S N3 D2 P M1 G3 R2 S", gamaka: "G3, N3" },
+  { name: "Bhairavi", tradition: "Carnatic", arohana: "S R2 G2 M1 P D1 N2 S", avarohana: "S N2 D1 P M1 G2 R2 S", gamaka: "N2, D1" },
+  { name: "Hindolam", tradition: "Carnatic", arohana: "S G2 M1 D1 N2 S", avarohana: "S N2 D1 M1 G2 S", gamaka: "D1" },
+  { name: "Madhyamavati", tradition: "Carnatic", arohana: "S R2 G3 M1 P N3 S", avarohana: "S N3 P M1 G3 R2 S", gamaka: "N3" },
+  { name: "Yaman", tradition: "Hindustani", arohana: "Sa Re Ga Ma(tivra) Pa Dha Ni Sa", avarohana: "Sa Ni Dha Pa Ma(tivra) Ga Re Sa", gamaka: "Ni, Ma(tivra)" },
+  { name: "Bhairava", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma Ga komal Re komal Sa", gamaka: "komal Re, komal Dha" },
+  { name: "Todi", tradition: "Hindustani", arohana: "Sa komal Re komal Ga Ma(tivra) Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma(tivra) Ga komal Re komal Sa", gamaka: "Ma(tivra), komal Re" },
+  { name: "Darbari Kanada", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa komal Dha Ni Sa", avarohana: "Sa Ni komal Dha Pa Ma Ga komal Re komal Sa", gamaka: "Pa, komal Dha" },
+  { name: "Kafi", tradition: "Hindustani", arohana: "Sa komal Re Ga Ma Pa Dha komal Ni Sa", avarohana: "Sa komal Ni Dha Pa Ma Ga komal Re Sa", gamaka: "komal Ni, komal Re" },
+];
+
+const TALAS = [
+  { name: "Adi", beats: 8, pattern: "4 + 2 + 2" },
+  { name: "Misra Chapu", beats: 7, pattern: "3 + 4" },
+  { name: "Khanda Chapu", beats: 5, pattern: "2 + 3" },
+  { name: "Panchari", beats: 6, pattern: "6" },
+];
+
+const GENRES = [
+  { name: "House", bpmMin: 118, bpmMax: 126 },
+  { name: "EDM", bpmMin: 128, bpmMax: 140 },
+  { name: "Cyberpunk", bpmMin: 100, bpmMax: 118 },
+  { name: "Trap", bpmMin: 130, bpmMax: 150 },
+  { name: "Lo-Fi", bpmMin: 70, bpmMax: 90 },
+  { name: "Techno", bpmMin: 128, bpmMax: 135 },
+  { name: "Synthwave", bpmMin: 100, bpmMax: 115 },
+];
+
+const REGIONS = ["Kerala", "Tamil Nadu", "Karnataka", "North India", "Punjab", "Bengal", "Global"];
+const MOODS = ["peaceful", "energetic", "intense", "dreamy", "mystical", "celebratory"];
+const RASAS = ["Sringara", "Hasya", "Karuna", "Raudra", "Veera", "Bhayanaka", "Bibhatsa", "Adbhuta", "Shanta"];
+const KEYS = ["C Minor", "D Minor", "E Minor", "F Minor", "F# Minor", "G Minor", "A Minor", "B Minor", "C Major", "D Major", "E Major", "G Major", "A Major"];
+
+// Rule of Three: every layer blends one traditional and one electronic voice.
+const LAYERS = {
+  rhythm: { traditional: ["Chenda", "Mridangam", "Thavil", "Kanjira", "Ghatam", "Tabla"], electronic: ["808", "Drum Machine", "Glitch Percussion"] },
+  lead: { traditional: ["Veena", "Bansuri", "Nadaswaram", "Sarod", "Sitar", "Carnatic Violin"], electronic: ["Synth Lead", "Cyber Lead"] },
+  bed: { traditional: ["Tanpura", "Shruti Box", "Harmonium"], electronic: ["Ambient Pads", "Drone Texture"] },
+};
+
+// Prompt scaffold labels per output language. Proper nouns keep their standard transliteration.
+const TEXT = {
+  English: { fusion_instrumental: "fusion instrumental", raga: "Raga", tala: "Tala", beats: "beats", rhythm: "Rhythm", lead: "Lead", bed: "Bed", mood: "Mood", rasa: "Rasa", language: "Language", arohana: "Arohana", avarohana: "Avarohana", gamaka: "Gamaka" },
+  Malayalam: { fusion_instrumental: "ഫ്യൂഷൻ ഇൻസ്ട്രുമെന്റൽ", raga: "രാഗം", tala: "താളം", beats: "ബീറ്റ്സ്", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്", mood: "മൂഡ്", rasa: "രസം", language: "ഭാഷ", arohana: "ആരോഹണം", avarohana: "അവരോഹണം", gamaka: "ഗമകം" },
+  Hindi: { fusion_instrumental: "फ्यूज़न इंस्ट्रुमेंटल", raga: "राग", tala: "ताल", beats: "बीट्स", rhythm: "रिदम", lead: "लीड", bed: "बेड", mood: "मूड", rasa: "रस", language: "भाषा", arohana: "आरोहण", avarohana: "अवरोहण", gamaka: "गमक" },
+};
+
+const REGION_NAMES = {
+  English: { Kerala: "Kerala", "Tamil Nadu": "Tamil Nadu", Karnataka: "Karnataka", "North India": "North India", Punjab: "Punjab", Bengal: "Bengal", Global: "Global" },
+  Malayalam: { Kerala: "കേരളം", "Tamil Nadu": "തമിഴ്‌നാട്", Karnataka: "കർണാടക", "North India": "ഉത്തര ഇന്ത്യ", Punjab: "പഞ്ചാബ്", Bengal: "ബംഗാൾ", Global: "ആഗോളം" },
+  Hindi: { Kerala: "केरल", "Tamil Nadu": "तमिलनाडु", Karnataka: "कर्नाटक", "North India": "उत्तरी भारत", Punjab: "पंजाब", Bengal: "बंगाल", Global: "वैश्विक" },
+};
+
+const MOOD_NAMES = {
+  English: { peaceful: "peaceful", energetic: "energetic", intense: "intense", dreamy: "dreamy", mystical: "mystical", celebratory: "celebratory" },
+  Malayalam: { peaceful: "ശാന്തമായ", energetic: "ഊർജ്ജസ്വലമായ", intense: "തീവ്രമായ", dreamy: "സ്വപ്നതുല്യമായ", mystical: "നിഗൂഢമായ", celebratory: "ആഘോഷപരമായ" },
+  Hindi: { peaceful: "शांत", energetic: "ऊर्जावान", intense: "तीव्र", dreamy: "स्वप्निल", mystical: "रहस्यमयी", celebratory: "उत्सवपूर्ण" },
+};
+
+const LANGUAGE_NAMES = {
+  English: { English: "English", Malayalam: "Malayalam", Hindi: "Hindi" },
+  Malayalam: { English: "ഇംഗ്ലീഷ്", Malayalam: "മലയാളം", Hindi: "ഹിന്ദി" },
+  Hindi: { English: "अंग्रेज़ी", Malayalam: "मलयालम", Hindi: "हिन्दी" },
+};
+
+/* ---------- UI strings (interface language, independent of prompt language) ---------- */
+
+const UI = {
+  en: {
+    title: "RagaFusion Studio",
+    tagline: "Random multilingual AI music prompts — Indian classical meets global electronic.",
+    surpriseMe: "Surprise Me", randomize: "Randomize", randomTrack: "Random Track",
+    shortPrompt: "Short prompt · Suno Style field", enhancedPrompt: "Enhanced prompt · Arohana, gamaka, tala cycle",
+    copy: "Copy", copied: "Copied!", history: "History", load: "Load",
+    noHistory: "No generated prompts saved yet.", loading: "Loading…",
+    lock: "Lock field", unlock: "Unlock field",
+    fields: { language: "Language", raga: "Raga", tala: "Tala", bpm: "BPM", key: "Key", region: "Region", genre: "Genre", mood: "Mood", rasa: "Rasa", rhythm: "Rhythm", lead: "Lead", bed: "Bed" },
+  },
+  ml: {
+    title: "രാഗഫ്യൂഷൻ സ്റ്റുഡിയോ",
+    tagline: "റാൻഡം ബഹുഭാഷാ AI സംഗീത പ്രോംപ്റ്റുകൾ — ഇന്ത്യൻ ക്ലാസിക്കൽ ആഗോള ഇലക്ട്രോണിക്സുമായി.",
+    surpriseMe: "അത്ഭുതപ്പെടുത്തൂ", randomize: "റാൻഡമൈസ്", randomTrack: "റാൻഡം ട്രാക്ക്",
+    shortPrompt: "ചുരുക്ക പ്രോംപ്റ്റ് · Suno Style ഫീൽഡ്", enhancedPrompt: "മെച്ചപ്പെടുത്തിയ പ്രോംപ്റ്റ് · ആരോഹണം, ഗമകം, താള ക്രമം",
+    copy: "പകർത്തുക", copied: "പകർത്തി!", history: "ചരിത്രം", load: "ലോഡ്",
+    noHistory: "സംരക്ഷിച്ച പ്രോംപ്റ്റുകൾ ഇല്ല.", loading: "ലോഡ് ചെയ്യുന്നു…",
+    lock: "ഫീൽഡ് ലോക്ക് ചെയ്യൂ", unlock: "ഫീൽഡ് അൺലോക്ക് ചെയ്യൂ",
+    fields: { language: "ഭാഷ", raga: "രാഗം", tala: "താളം", bpm: "BPM", key: "കീ", region: "പ്രദേശം", genre: "ജോണർ", mood: "മൂഡ്", rasa: "രസം", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്" },
+  },
+  hi: {
+    title: "रागफ्यूज़न स्टूडियो",
+    tagline: "रैंडम बहुभाषी AI संगीत प्रॉम्प्ट — भारतीय शास्त्रीय और वैश्विक इलेक्ट्रॉनिक का संगम।",
+    surpriseMe: "सरप्राइज़ मी", randomize: "रैंडमाइज़", randomTrack: "रैंडम ट्रैक",
+    shortPrompt: "छोटा प्रॉम्प्ट · Suno Style फ़ील्ड", enhancedPrompt: "वर्धित प्रॉम्प्ट · आरोहण, गमक, ताल चक्र",
+    copy: "कॉपी करें", copied: "कॉपी हो गया!", history: "इतिहास", load: "लोड",
+    noHistory: "अभी कोई प्रॉम्प्ट सहेजा नहीं गया।", loading: "लोड हो रहा है…",
+    lock: "फ़ील्ड लॉक करें", unlock: "फ़ील्ड अनलॉक करें",
+    fields: { language: "भाषा", raga: "राग", tala: "ताल", bpm: "BPM", key: "की", region: "क्षेत्र", genre: "जॉनर", mood: "मूड", rasa: "रस", rhythm: "रिदम", lead: "लीड", bed: "बेड" },
+  },
+};
+
+const LANG_OPTIONS = [{ id: "en", label: "EN" }, { id: "ml", label: "മല" }, { id: "hi", label: "हिं" }];
+const FIELD_ORDER = ["language", "raga", "tala", "bpm", "key", "region", "genre", "mood", "rasa", "rhythm", "lead", "bed"];
+
+/* ---------- Storage (personal use: browser localStorage, no server) ---------- */
+
+const storage = typeof localStorage !== "undefined"
+  ? localStorage
+  : { getItem: () => null, setItem: () => {} };
+
+const state = {
+  lang: storage.getItem("ragafusion-lang") || "en",
+  fields: null,
+  locks: new Set(),
+  short: "",
+  enhanced: "",
+  history: JSON.parse(storage.getItem("ragafusion-history") || "[]"),
+};
+
+function saveHistory() {
+  storage.setItem("ragafusion-history", JSON.stringify(state.history));
+}
+
+/* ---------- Generation (mirrors the curated rules) ---------- */
+
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+function renderShort(fields, raga, tala) {
+  const t = TEXT[fields.language];
+  return [
+    `${REGION_NAMES[fields.language][fields.region]} · ${fields.genre} ${t.fusion_instrumental}`,
+    `${t.raga} ${raga.name} (${raga.tradition})`,
+    `${t.tala} ${tala.name} (${tala.beats} ${t.beats})`,
+    `${fields.bpm} BPM · ${fields.key}`,
+    `${t.rhythm}: ${fields.rhythm}`,
+    `${t.lead}: ${fields.lead}`,
+    `${t.bed}: ${fields.bed}`,
+    `${t.mood}: ${MOOD_NAMES[fields.language][fields.mood]} · ${t.rasa}: ${fields.rasa}`,
+    `${t.language}: ${LANGUAGE_NAMES[fields.language][fields.language]}`,
+  ].join(" | ");
+}
+
+function renderDetails(fields, raga, tala) {
+  const t = TEXT[fields.language];
+  return `${t.raga} ${raga.name} (${raga.tradition}): ${t.arohana} ${raga.arohana}; ${t.avarohana} ${raga.avarohana}; ${t.gamaka}: ${raga.gamaka}.\n`
+    + `${t.tala} ${tala.name}: ${tala.beats} ${t.beats} (${tala.pattern}).`;
+}
+
+function generate(locks = {}) {
+  const fields = {};
+  fields.language = locks.language ?? pick(LANGUAGES);
+  const raga = locks.raga ? RAGAS.find((r) => r.name === locks.raga) : pick(RAGAS);
+  const tala = locks.tala ? TALAS.find((t) => t.name === locks.tala) : pick(TALAS);
+  const genre = locks.genre ? GENRES.find((g) => g.name === locks.genre) : pick(GENRES);
+  fields.raga = raga.name;
+  fields.tala = tala.name;
+  fields.genre = genre.name;
+  fields.key = locks.key ?? pick(KEYS);
+  fields.region = locks.region ?? pick(REGIONS);
+  fields.mood = locks.mood ?? pick(MOODS);
+  fields.rasa = locks.rasa ?? pick(RASAS);
+  for (const layer of ["rhythm", "lead", "bed"]) {
+    const L = LAYERS[layer];
+    fields[layer] = locks[layer] ?? `${pick(L.traditional)} + ${pick(L.electronic)}`;
+  }
+  fields.bpm = locks.bpm ?? randInt(genre.bpmMin, genre.bpmMax);
+  const short = renderShort(fields, raga, tala);
+  return { fields, short, enhanced: `${short}\n\n${renderDetails(fields, raga, tala)}` };
+}
+
+/* ---------- UI ---------- */
+
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const t = () => UI[state.lang];
+
+function fieldHint(field) {
+  const f = state.fields;
+  if (!f) return "";
+  if (field === "raga") return RAGAS.find((r) => r.name === f.raga)?.tradition ?? "";
+  if (field === "tala") return String(TALAS.find((x) => x.name === f.tala)?.beats ?? "");
+  if (field === "genre") {
+    const g = GENRES.find((x) => x.name === f.genre);
+    return g ? `${g.bpmMin}–${g.bpmMax} BPM` : "";
+  }
+  return "";
+}
+
+function renderLangSwitch() {
+  $("lang-switch").innerHTML = LANG_OPTIONS.map((entry) =>
+    `<button type="button" class="${state.lang === entry.id ? "active" : ""}" onclick="setLang('${entry.id}')">${entry.label}</button>`
+  ).join("");
+}
+
+function renderFields() {
+  const tr = t();
+  $("fields").innerHTML = FIELD_ORDER.map((field) => {
+    const locked = state.locks.has(field);
+    const hint = fieldHint(field);
+    return `<div class="field${locked ? " locked" : ""}">
+      <div class="field-top">
+        <span class="field-label">${esc(tr.fields[field])}</span>
+        <button type="button" class="lock-btn" title="${locked ? esc(tr.unlock) : esc(tr.lock)}" aria-label="${locked ? esc(tr.unlock) : esc(tr.lock)}" onclick="toggleLock('${field}')">${locked ? "🔒" : "🔓"}</button>
+      </div>
+      <p class="field-value">${state.fields ? esc(state.fields[field]) : esc(tr.loading)}</p>
+      ${hint ? `<p class="field-hint">${esc(hint)}</p>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function renderPrompts() {
+  const tr = t();
+  $("prompts").innerHTML = state.short ? `
+    <section class="prompt-card">
+      <div class="prompt-head"><h2>${esc(tr.shortPrompt)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('short', this)">${esc(tr.copy)}</button></div>
+      <p class="prompt-text">${esc(state.short)}</p>
+    </section>
+    <section class="prompt-card">
+      <div class="prompt-head"><h2>${esc(tr.enhancedPrompt)}</h2><button type="button" class="copy-btn" onclick="copyPrompt('enhanced', this)">${esc(tr.copy)}</button></div>
+      <p class="prompt-text">${esc(state.enhanced)}</p>
+    </section>` : "";
+}
+
+function renderHistory() {
+  const tr = t();
+  $("history-title").textContent = tr.history;
+  $("history-empty").hidden = state.history.length > 0;
+  $("history-empty").textContent = tr.noHistory;
+  $("history-list").innerHTML = state.history.map((item) => `
+    <li class="history-item">
+      <div style="min-width:0">
+        <p class="history-text">${esc(item.short)}</p>
+        <p class="history-date">${esc(new Date(item.at).toLocaleString())}</p>
+      </div>
+      <div class="history-actions">
+        <button type="button" onclick="loadHistory('${item.id}')">${esc(tr.load)}</button>
+        <button type="button" class="star" title="${esc(tr.history)}" onclick="toggleFavorite('${item.id}')">${item.favorite ? "⭐" : "☆"}</button>
+      </div>
+    </li>`).join("");
+}
+
+function render() {
+  const tr = t();
+  document.documentElement.lang = state.lang;
+  document.title = tr.title;
+  $("title").textContent = tr.title;
+  $("tagline").textContent = tr.tagline;
+  $("btn-surprise").textContent = tr.surpriseMe;
+  $("btn-randomize").textContent = tr.randomize;
+  $("btn-track").textContent = tr.randomTrack;
+  renderLangSwitch();
+  renderFields();
+  renderPrompts();
+  renderHistory();
+}
+
+/* ---------- Actions ---------- */
+
+function setLang(lang) {
+  state.lang = lang;
+  storage.setItem("ragafusion-lang", lang);
+  render();
+}
+
+function toggleLock(field) {
+  if (state.locks.has(field)) state.locks.delete(field);
+  else state.locks.add(field);
+  renderFields();
+}
+
+function roll(mode) {
+  if (mode === "surprise") state.locks = new Set();
+  const locks = {};
+  if (mode === "roll" && state.fields) {
+    for (const field of state.locks) locks[field] = state.fields[field];
+  }
+  const result = generate(locks);
+  state.fields = result.fields;
+  state.short = result.short;
+  state.enhanced = result.enhanced;
+  state.history.unshift({
+    id: `${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+    at: new Date().toISOString(),
+    favorite: false,
+    fields: result.fields,
+    short: result.short,
+    enhanced: result.enhanced,
+  });
+  state.history = state.history.slice(0, 30);
+  saveHistory();
+  render();
+}
+
+function copyPrompt(which, button) {
+  const text = which === "short" ? state.short : state.enhanced;
+  const tr = t();
+  const done = () => {
+    button.textContent = tr.copied;
+    setTimeout(() => { button.textContent = tr.copy; }, 1500);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const area = document.createElement("textarea");
+  area.value = text;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+  done();
+}
+
+function loadHistory(id) {
+  const item = state.history.find((entry) => entry.id === id);
+  if (!item) return;
+  state.fields = item.fields;
+  state.short = item.short;
+  state.enhanced = item.enhanced;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleFavorite(id) {
+  const item = state.history.find((entry) => entry.id === id);
+  if (!item) return;
+  item.favorite = !item.favorite;
+  saveHistory();
+  renderHistory();
+}
+
+function init() {
+  $("btn-surprise").addEventListener("click", () => roll("surprise"));
+  $("btn-randomize").addEventListener("click", () => roll("roll"));
+  $("btn-track").addEventListener("click", () => roll("roll"));
+  render();
+  if (!state.fields) roll("roll");
+}
+
+if (typeof document !== "undefined") init();
+</script>
+</body>
+</html>
