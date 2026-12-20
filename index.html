@@ -120,8 +120,6 @@
 
 /* ================= Curated music-theory database (fixed reference, no model calls) ================= */
 
-const LANGUAGES = ["English", "Malayalam", "Hindi", "Tamil", "Telugu", "Kannada"];
-
 const RAGAS = [
   { name: "Mohanam", tradition: "Carnatic", arohana: "S R2 G3 P S", avarohana: "S P G3 R2 S", gamaka: "R2, G3" },
   { name: "Kalyani", tradition: "Carnatic", arohana: "S R2 G3 M2 P D2 N3 S", avarohana: "S N3 D2 P M2 G3 R2 S", gamaka: "N3, D2" },
@@ -373,45 +371,21 @@ const LAYERS = {
   },
 };
 
-/* ---------- Prompt scaffold translations (proper nouns keep standard transliteration) ---------- */
+/* ---------- Prompt scaffold (prompts are always rendered in English script) ---------- */
 
 const TEXT = {
-  English: { fusion_instrumental: "fusion instrumental", raga: "Raga", tala: "Tala", beats: "beats", rhythm: "Rhythm", lead: "Lead", bed: "Bed", mood: "Mood", rasa: "Rasa", language: "Language", arohana: "Arohana", avarohana: "Avarohana", gamaka: "Gamaka" },
-  Malayalam: { fusion_instrumental: "ഫ്യൂഷൻ ഇൻസ്ട്രുമെന്റൽ", raga: "രാഗം", tala: "താളം", beats: "ബീറ്റ്സ്", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്", mood: "മൂഡ്", rasa: "രസം", language: "ഭാഷ", arohana: "ആരോഹണം", avarohana: "അവരോഹണം", gamaka: "ഗമകം" },
-  Hindi: { fusion_instrumental: "फ्यूज़न इंस्ट्रुमेंटल", raga: "राग", tala: "ताल", beats: "बीट्स", rhythm: "रिदम", lead: "लीड", bed: "बेड", mood: "मूड", rasa: "रस", language: "भाषा", arohana: "आरोहण", avarohana: "अवरोहण", gamaka: "गमक" },
-  Tamil: { fusion_instrumental: "ஃப்யூஷன் இன்ஸ்ட்ருமென்டல்", raga: "இராகம்", tala: "தாளம்", beats: "பீட்ஸ்", rhythm: "ரிதம்", lead: "லீட்", bed: "பெட்", mood: "மூட்", rasa: "ரஸம்", language: "மொழி", arohana: "ஆரோகணம்", avarohana: "அவரோகணம்", gamaka: "கமகம்" },
-  Telugu: { fusion_instrumental: "ఫ్యూజన్ ఇన్స్ట్రుమెంటల్", raga: "రాగం", tala: "తాళం", beats: "బీట్స్", rhythm: "రిథం", lead: "లీడ్", bed: "బెడ్", mood: "మూడ్", rasa: "రస", language: "భాష", arohana: "ఆరోహణ", avarohana: "అవరోహణ", gamaka: "గమక" },
-  Kannada: { fusion_instrumental: "ಫ್ಯೂಷನ್ ಇನ್ಸ್ಟ್ರುಮೆಂಟಲ್", raga: "ರಾಗ", tala: "ತಾಳ", beats: "ಬೀಟ್ಸ್", rhythm: "ರಿದಮ್", lead: "ಲೀಡ್", bed: "ಬೆಡ್", mood: "ಮೂಡ್", rasa: "ರಸ", language: "ಭಾಷೆ", arohana: "ಆರೋಹಣ", avarohana: "ಅವರೋಹಣ", gamaka: "ಗಮಕ" },
+  English: { fusion_instrumental: "fusion instrumental", raga: "Raga", tala: "Tala", beats: "beats", rhythm: "Rhythm", lead: "Lead", bed: "Bed", mood: "Mood", rasa: "Rasa", arohana: "Arohana", avarohana: "Avarohana", gamaka: "Gamaka" },
 };
 
 const REGION_NAMES = {
   English: { Kerala: "Kerala", "Tamil Nadu": "Tamil Nadu", Karnataka: "Karnataka", "North India": "North India", Punjab: "Punjab", Bengal: "Bengal", Gujarat: "Gujarat", Rajasthan: "Rajasthan", Global: "Global", Western: "Western", African: "African", Latin: "Latin", "Middle East": "Middle East", "East Asia": "East Asia" },
-  Malayalam: { Kerala: "കേരളം", "Tamil Nadu": "തമിഴ്‌നാട്", Karnataka: "കർണാടക", "North India": "ഉത്തര ഇന്ത്യ", Punjab: "പഞ്ചാബ്", Bengal: "ബംഗാൾ", Gujarat: "ഗുജറാത്ത്", Rajasthan: "രാജസ്ഥാൻ", Global: "ആഗോളം", Western: "പടിഞ്ഞാറൻ", African: "ആഫ്രിക്കൻ", Latin: "ലാറ്റിൻ", "Middle East": "മധ്യപൂർവ്വം", "East Asia": "കിഴക്കൻ ഏഷ്യ" },
-  Hindi: { Kerala: "केरल", "Tamil Nadu": "तमिलनाडु", Karnataka: "कर्नाटक", "North India": "उत्तरी भारत", Punjab: "पंजाब", Bengal: "बंगाल", Gujarat: "गुजरात", Rajasthan: "राजस्थान", Global: "वैश्विक", Western: "पश्चिमी", African: "अफ्रीकी", Latin: "लैटिन", "Middle East": "मध्य पूर्व", "East Asia": "पूर्वी एशिया" },
-  Tamil: { Kerala: "கேரளா", "Tamil Nadu": "தமிழ்நாடு", Karnataka: "கர்நாடகா", "North India": "வடக்கு இந்தியா", Punjab: "பஞ்சாப்", Bengal: "வங்காளம்", Gujarat: "குஜராத்", Rajasthan: "ராஜஸ்தான்", Global: "உலகளாவிய", Western: "மேற்கு", African: "ஆப்பிரிக்க", Latin: "லத்தீன்", "Middle East": "மத்திய கிழக்கு", "East Asia": "கிழக்கு ஆசியா" },
-  Telugu: { Kerala: "కేరళ", "Tamil Nadu": "తమిళనాడు", Karnataka: "కర్ణాటక", "North India": "ఉత్తర భారతదేశం", Punjab: "పంజాబ్", Bengal: "బెంగాల్", Gujarat: "గుజరాత్", Rajasthan: "రాజస్థాన్", Global: "ప్రపంచ", Western: "పాశ్చాత్య", African: "ఆఫ్రికన్", Latin: "లాటిన్", "Middle East": "మధ్య ప్రాచ్యం", "East Asia": "తూర్పు ఆసియా" },
-  Kannada: { Kerala: "ಕೇರಳ", "Tamil Nadu": "ತಮಿಳುನಾಡು", Karnataka: "ಕರ್ನಾಟಕ", "North India": "ಉತ್ತರ ಭಾರತ", Punjab: "ಪಂಜಾಬ್", Bengal: "ಬಂಗಾಳ", Gujarat: "ಗುಜರಾತ್", Rajasthan: "രാജസ്ഥാൻ", Global: "ಜಾಗತಿಕ", Western: "ಪಾಶ್ಚಾತ್ಯ", African: "ಆಫ್ರಿಕನ್", Latin: "ಲ್ಯಾಟಿನ್", "Middle East": "ಮಧ್ಯ ಪೂರ್ವ", "East Asia": "ಪೂರ್ವ ಏಷ್ಯಾ" },
 };
 
 const MOOD_NAMES = {
   English: { peaceful: "peaceful", energetic: "energetic", intense: "intense", dreamy: "dreamy", mystical: "mystical", celebratory: "celebratory" },
-  Malayalam: { peaceful: "ശാന്തമായ", energetic: "ഊർജ്ജസ്വലമായ", intense: "തീവ്രമായ", dreamy: "സ്വപ്നതുല്യമായ", mystical: "നിഗൂഢമായ", celebratory: "ആഘോഷപരമായ" },
-  Hindi: { peaceful: "शांत", energetic: "ऊर्जावान", intense: "तीव्र", dreamy: "स्वप्निल", mystical: "रहस्यमयी", celebratory: "उत्सवपूर्ण" },
-  Tamil: { peaceful: "அமைதியான", energetic: "உற்சாகமான", intense: "தீவிரமான", dreamy: "கனவுபோன்ற", mystical: "மர்மமான", celebratory: "கொண்டாட்டமான" },
-  Telugu: { peaceful: "ప్రశాంతమైన", energetic: "ఉత్సాహమైన", intense: "తీవ్రమైన", dreamy: "కలలాంటి", mystical: "రహస్యమైన", celebratory: "వేడుకల" },
-  Kannada: { peaceful: "ಶಾಂತವಾದ", energetic: "ಉತ್ಸಾಹದ", intense: "ತೀವ್ರವಾದ", dreamy: "ಕನಸಿನ", mystical: "ನಿಗೂಢವಾದ", celebratory: "ಆಚರಣೆಯ" },
 };
 
-const LANGUAGE_NAMES = {
-  English: { English: "English", Malayalam: "Malayalam", Hindi: "Hindi", Tamil: "Tamil", Telugu: "Telugu", Kannada: "Kannada" },
-  Malayalam: { English: "ഇംഗ്ലീഷ്", Malayalam: "മലയാളം", Hindi: "ഹിന്ദി", Tamil: "തമിഴ്", Telugu: "തെലുഗു", Kannada: "കന്നഡ" },
-  Hindi: { English: "अंग्रेज़ी", Malayalam: "मलयालम", Hindi: "हिन्दी", Tamil: "तमिल", Telugu: "तेलुगु", Kannada: "कन्नड़" },
-  Tamil: { English: "ஆங்கிலம்", Malayalam: "மலையாளம்", Hindi: "இந்தி", Tamil: "தமிழ்", Telugu: "தெலுங்கு", Kannada: "கன்னடம்" },
-  Telugu: { English: "ఇంగ్లీష్", Malayalam: "మలయాళం", Hindi: "హిందీ", Tamil: "తమిళం", Telugu: "తెలుగు", Kannada: "కన్నడం" },
-  Kannada: { English: "ಇಂಗ್ಲಿಷ್", Malayalam: "ಮಲಯಾಳಂ", Hindi: "ಹಿಂದಿ", Tamil: "ತಮಿಳು", Telugu: "ತೆಲುಗು", Kannada: "ಕನ್ನಡ" },
-};
-
-/* ---------- Interface strings (interface language is independent of prompt language) ---------- */
+/* ---------- Interface strings (prompts are always English script) ---------- */
 
 const UI = {
   en: {
@@ -426,7 +400,7 @@ const UI = {
     tabGenerator: "Generator", tabDatabase: "Database", tabHistory: "History",
     genres: "Genres", ragas: "Ragas", instruments: "Instruments",
     traditional: "Traditional", electronic: "Electronic",
-    fields: { language: "Language", raga: "Raga", tala: "Tala", bpm: "BPM", key: "Key", region: "Region", genre: "Genre", mood: "Mood", rasa: "Rasa", rhythm: "Rhythm", lead: "Lead", bed: "Bed" },
+    fields: { raga: "Raga", tala: "Tala", bpm: "BPM", key: "Key", region: "Region", genre: "Genre", mood: "Mood", rasa: "Rasa", rhythm: "Rhythm", lead: "Lead", bed: "Bed" },
   },
   ml: {
     title: "രാഗഫ്യൂഷൻ സ്റ്റുഡിയോ",
@@ -440,7 +414,7 @@ const UI = {
     tabGenerator: "ജനറേറ്റർ", tabDatabase: "ഡാറ്റാബೇಸ್", tabHistory: "ചരിത്രം",
     genres: "ജോണറുകൾ", ragas: "രാഗങ്ങൾ", instruments: "വാദ്യങ്ങൾ",
     traditional: "പരമ്പരാഗതം", electronic: "ഇലക്ട്രോണിക്",
-    fields: { language: "ഭാഷ", raga: "രാഗം", tala: "താളം", bpm: "BPM", key: "കീ", region: "പ്രദേശം", genre: "ജോണർ", mood: "മൂഡ്", rasa: "രസം", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്" },
+    fields: { raga: "രാഗം", tala: "താളം", bpm: "BPM", key: "കീ", region: "പ്രദേശം", genre: "ജോണർ", mood: "മൂഡ്", rasa: "രസം", rhythm: "രിഥം", lead: "ലീഡ്", bed: "ബെഡ്" },
   },
   hi: {
     title: "रागफ्यूज़न स्टूडियो",
@@ -454,7 +428,7 @@ const UI = {
     tabGenerator: "जनरेटर", tabDatabase: "डेटाबेस", tabHistory: "इतिहास",
     genres: "जॉनर", ragas: "राग", instruments: "वाद्य",
     traditional: "पारंपरिक", electronic: "इलेक्ट्रॉनिक",
-    fields: { language: "भाषा", raga: "राग", tala: "ताल", bpm: "BPM", key: "की", region: "क्षेत्र", genre: "जॉनर", mood: "मूड", rasa: "रस", rhythm: "रिदम", lead: "लीड", bed: "बेड" },
+    fields: { raga: "राग", tala: "ताल", bpm: "BPM", key: "की", region: "क्षेत्र", genre: "जॉनर", mood: "मूड", rasa: "रस", rhythm: "रिदम", lead: "लीड", bed: "बेड" },
   },
 };
 
@@ -464,8 +438,7 @@ const LANG_OPTIONS = [{ id: "en", label: "EN" }, { id: "ml", label: "മല" }, 
 const PROMPT_TITLES = { short: "Short prompt · Suno Style field", enhanced: "Enhanced prompt · Arohana, gamaka, tala cycle" };
 const TAB_OPTIONS = [{ id: "generator", key: "tabGenerator" }, { id: "database", key: "tabDatabase" }, { id: "history", key: "tabHistory" }];
 const DB_CATS = [{ id: "genres", key: "genres" }, { id: "ragas", key: "ragas" }, { id: "instruments", key: "instruments" }];
-const FIELD_ORDER = ["language", "raga", "tala", "bpm", "key", "region", "genre", "mood", "rasa", "rhythm", "lead", "bed"];
-const UI_TO_PROMPT = { en: "English", ml: "Malayalam", hi: "Hindi" };
+const FIELD_ORDER = ["raga", "tala", "bpm", "key", "region", "genre", "mood", "rasa", "rhythm", "lead", "bed"];
 
 /* ---------- Storage (personal use: browser localStorage, no server) ---------- */
 
@@ -497,19 +470,13 @@ function saveHistory() {
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-function promptLanguage(fields) {
-  const language = fields.language ?? UI_TO_PROMPT[state.lang] ?? "English";
-  return TEXT[language] ? language : "English";
-}
-
 function buildPrompts(fields) {
-  const language = promptLanguage(fields);
-  const t = TEXT[language];
+  const t = TEXT.English;
   const raga = fields.raga ? RAGAS.find((r) => r.name === fields.raga) : null;
   const tala = fields.tala ? TALAS.find((x) => x.name === fields.tala) : null;
   const segments = [];
 
-  const place = [fields.region ? REGION_NAMES[language][fields.region] : null, fields.genre].filter(Boolean).join(" · ");
+  const place = [fields.region ? REGION_NAMES.English[fields.region] : null, fields.genre].filter(Boolean).join(" · ");
   segments.push(place ? `${place} ${t.fusion_instrumental}` : t.fusion_instrumental);
   if (raga) segments.push(`${t.raga} ${raga.name} (${raga.tradition})`);
   if (tala) segments.push(`${t.tala} ${tala.name} (${tala.beats} ${t.beats})`);
@@ -519,11 +486,10 @@ function buildPrompts(fields) {
     if (fields[layer]) segments.push(`${t[layer]}: ${fields[layer]}`);
   }
   const feeling = [
-    fields.mood ? `${t.mood}: ${MOOD_NAMES[language][fields.mood]}` : null,
+    fields.mood ? `${t.mood}: ${MOOD_NAMES.English[fields.mood]}` : null,
     fields.rasa ? `${t.rasa}: ${fields.rasa}` : null,
   ].filter(Boolean).join(" · ");
   if (feeling) segments.push(feeling);
-  if (fields.language) segments.push(`${t.language}: ${LANGUAGE_NAMES[language][fields.language]}`);
 
   const short = segments.join(" | ");
   const details = [];
@@ -534,7 +500,6 @@ function buildPrompts(fields) {
 
 function generate(locks = {}, noneFields = new Set()) {
   const fields = {};
-  fields.language = noneFields.has("language") ? null : (locks.language ?? pick(LANGUAGES));
   const raga = noneFields.has("raga") ? null : (locks.raga ? RAGAS.find((r) => r.name === locks.raga) : pick(RAGAS));
   const tala = noneFields.has("tala") ? null : (locks.tala ? TALAS.find((t) => t.name === locks.tala) : pick(TALAS));
   const genre = noneFields.has("genre") ? null : (locks.genre ? GENRES.find((g) => g.name === locks.genre) : pick(GENRES));
@@ -588,7 +553,6 @@ function fieldHint(field) {
 
 function dropdownOptions(field) {
   const simple = (arr) => arr.map((value) => ({ value, label: String(value) }));
-  if (field === "language") return simple(LANGUAGES);
   if (field === "raga") return RAGAS.map((r) => ({ value: r.name, label: r.name, sub: r.tradition }));
   if (field === "tala") return TALAS.map((x) => ({ value: x.name, label: x.name, sub: `${x.beats} beats` }));
   if (field === "bpm") return simple(BPM_CHOICES);
@@ -684,6 +648,10 @@ function renderPrompts() {
     </section>` : "";
 }
 
+function historyPrompt(item) {
+  return item.fields ? buildPrompts(item.fields) : { short: item.short, enhanced: item.enhanced };
+}
+
 function renderHistory() {
   const tr = t();
   $("history-title").textContent = tr.history;
@@ -691,17 +659,20 @@ function renderHistory() {
   $("btn-clear-history").disabled = state.history.length === 0;
   $("history-empty").hidden = state.history.length > 0;
   $("history-empty").textContent = tr.noHistory;
-  $("history-list").innerHTML = state.history.map((item) => `
+  $("history-list").innerHTML = state.history.map((item) => {
+    const prompts = historyPrompt(item);
+    return `
     <li class="history-item">
       <div style="min-width:0">
-        <p class="history-text">${esc(item.short)}</p>
+        <p class="history-text">${esc(prompts.short)}</p>
         <p class="history-date">${esc(new Date(item.at).toLocaleString())}</p>
       </div>
       <div class="history-actions">
         <button type="button" onclick="loadHistory('${item.id}')">${esc(tr.load)}</button>
         <button type="button" class="star" onclick="toggleFavorite('${item.id}')">${item.favorite ? "⭐" : "☆"}</button>
       </div>
-    </li>`).join("");
+    </li>`;
+  }).join("");
 }
 
 function renderDatabase() {
@@ -901,9 +872,10 @@ function fallbackCopy(text, done) {
 function loadHistory(id) {
   const item = state.history.find((entry) => entry.id === id);
   if (!item) return;
+  const prompts = historyPrompt(item);
   state.fields = item.fields;
-  state.short = item.short;
-  state.enhanced = item.enhanced;
+  state.short = prompts.short;
+  state.enhanced = prompts.enhanced;
   state.tab = "generator";
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
